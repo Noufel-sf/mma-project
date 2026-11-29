@@ -27,5 +27,6 @@ export type RootStackParamList = {
   ResetPassword: { email?: string };
   Main: NavigatorScreenParams<MainTabParamList>;
   HowItWorks: undefined;
+  EditProfile: undefined;
   ChallengeDetail: { challengeId: string };
 };

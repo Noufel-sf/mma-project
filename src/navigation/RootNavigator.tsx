@@ -20,6 +20,7 @@ import { OtpVerificationScreen } from '@/features/auth/screens/OtpVerificationSc
 import { ResetPasswordScreen } from '@/features/auth/screens/ResetPasswordScreen';
 import { ChallengeDetailScreen } from '@/features/challenges/screens/ChallengeDetailScreen';
 import { HowItWorksScreen } from '@/features/challenges/screens/HowItWorksScreen';
+import { EditProfileScreen } from '@/features/profile/screens/EditProfileScreen';
 import { MainTabNavigator } from '@/navigation/MainTabNavigator';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -58,6 +59,7 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
       <Stack.Screen name="Main" component={MainTabNavigator} />
       <Stack.Screen name="HowItWorks" component={HowItWorksScreen} />
+      <Stack.Screen name="EditProfile" component={EditProfileScreen} />
       <Stack.Screen
         name="ChallengeDetail"
         component={ChallengeDetailScreen}
