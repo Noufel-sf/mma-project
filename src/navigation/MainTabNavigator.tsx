@@ -8,6 +8,10 @@ import { PublicHomeScreen } from '@/features/challenges/screens/PublicHomeScreen
 import { ChallengesFeedScreen } from '@/features/challenges/screens/ChallengesFeedScreen';
 import { HowItWorksScreen } from '@/features/challenges/screens/HowItWorksScreen';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
+import { ProviderHomeScreen } from '@/features/provider/screens/ProviderHomeScreen';
+import { ProviderAllChallengesScreen } from '@/features/provider/screens/ProviderAllChallengesScreen';
+import { ProviderSubmissionsListScreen } from '@/features/provider/screens/ProviderSubmissionsListScreen';
+import { useAppSelector } from '@/store/hooks';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -92,11 +96,20 @@ const tabLabels: Record<keyof MainTabParamList, string> = {
   Profile: 'Profile',
 };
 
-const FloatingPillTabBar: React.FC<BottomTabBarProps> = ({
+const FloatingPillTabBar: React.FC<BottomTabBarProps & { isProvider: boolean }> = ({
   state,
   navigation,
+  isProvider,
 }) => {
   const insets = useSafeAreaInsets();
+  const labels: Record<keyof MainTabParamList, string> = isProvider
+    ? {
+        Feed: 'Home',
+        Challenges: 'Challenges',
+        About: 'Submissions',
+        Profile: 'Profile',
+      }
+    : tabLabels;
 
   return (
     <View
@@ -173,7 +186,7 @@ const FloatingPillTabBar: React.FC<BottomTabBarProps> = ({
                   letterSpacing: 0.3,
                 }}
               >
-                {tabLabels[routeName]}
+                {labels[routeName]}
               </Text>
             )}
           </TouchableOpacity>
@@ -184,14 +197,26 @@ const FloatingPillTabBar: React.FC<BottomTabBarProps> = ({
 };
 
 export const MainTabNavigator: React.FC = () => {
+  const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+  const isProvider = selectedRole === 'provider';
+
   return (
     <Tab.Navigator
-      tabBar={(props) => <FloatingPillTabBar {...props} />}
+      tabBar={(props) => <FloatingPillTabBar {...props} isProvider={isProvider} />}
       screenOptions={{ headerShown: false }}
     >
-      <Tab.Screen name="Feed" component={PublicHomeScreen as any} />
-      <Tab.Screen name="Challenges" component={ChallengesFeedScreen as any} />
-      <Tab.Screen name="About" component={HowItWorksScreen as any} />
+      <Tab.Screen
+        name="Feed"
+        component={(isProvider ? ProviderHomeScreen : PublicHomeScreen) as any}
+      />
+      <Tab.Screen
+        name="Challenges"
+        component={(isProvider ? ProviderAllChallengesScreen : ChallengesFeedScreen) as any}
+      />
+      <Tab.Screen
+        name="About"
+        component={(isProvider ? ProviderSubmissionsListScreen : HowItWorksScreen) as any}
+      />
       <Tab.Screen name="Profile" component={ProfileScreen as any} />
     </Tab.Navigator>
   );

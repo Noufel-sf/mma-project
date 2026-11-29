@@ -117,7 +117,11 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         <Text className="text-[17.5px] font-semibold text-black">Profile</Text>
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => Alert.alert('Notifications', 'You are all caught up!')}
+          onPress={() =>
+            isProvider
+              ? navigation.navigate('ProviderNotifications')
+              : Alert.alert('Notifications', 'You are all caught up!')
+          }
           className="w-[44px] h-[44px] rounded-full bg-white items-center justify-center border border-[#F3F4F6]"
           style={{ elevation: 1 }}
         >
@@ -483,7 +487,11 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                 <Text className="text-[12.5px] font-semibold text-[#111827]">English / العربية</Text>
               </View>
               <TouchableOpacity
-                onPress={() => Alert.alert('Report & Complaint', 'Your report form is ready.')}
+                onPress={() =>
+                  isProvider
+                    ? navigation.navigate('ProviderReportComplaint')
+                    : Alert.alert('Report & Complaint', 'Your report form is ready.')
+                }
                 className="flex-row items-center justify-between"
               >
                 <Text className="text-[12.5px] font-medium text-[#6B7280]">{'Report & Complaint'}</Text>

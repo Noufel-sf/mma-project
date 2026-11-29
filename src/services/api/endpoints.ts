@@ -26,4 +26,21 @@ export const ENDPOINTS = {
   REPORTS: {
     CREATE: '/reports',
   },
+  PROVIDER: {
+    DASHBOARD: '/provider/dashboard',
+    CHALLENGES: '/provider/challenges',
+    CHALLENGE_DETAIL: (id: string) => `/provider/challenges/${id}`,
+    CHALLENGE_SETTINGS: (id: string) => `/provider/challenges/${id}/settings`,
+    CHALLENGE_CLOSE: (id: string) => `/provider/challenges/${id}/close`,
+    PAY_FEE: (id: string) => `/provider/challenges/${id}/pay`,
+    SUBMISSIONS: (challengeId?: string) =>
+      challengeId ? `/provider/challenges/${challengeId}/submissions` : '/provider/submissions',
+    SUBMISSION_EVALUATE: (submissionId: string) =>
+      `/provider/submissions/${submissionId}/evaluate`,
+    SELECT_WINNERS: (challengeId: string) => `/provider/challenges/${challengeId}/winners`,
+    REWARDS: (challengeId: string) => `/provider/challenges/${challengeId}/rewards`,
+    NOTIFICATIONS: '/provider/notifications',
+    NOTIFICATIONS_READ_ALL: '/provider/notifications/read-all',
+    REPORTS: '/provider/reports',
+  },
 } as const;
