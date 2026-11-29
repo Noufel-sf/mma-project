@@ -41,8 +41,8 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <View className="flex-1 items-center justify-center px-6">
-        <Logo size="lg" showSlogan showNumber />
-        <View className="mt-8">
+        <Logo size="lg" showSlogan showNumber={false} />
+        <View className="mt-4">
           <ProgressBar progress={progress} width={80} />
         </View>
       </View>

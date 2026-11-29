@@ -13,6 +13,7 @@ interface TextFieldProps extends TextInputProps {
   error?: string;
   rightIcon?: React.ReactNode;
   containerClassName?: string;
+  tall?: boolean;
 }
 
 export const TextField: React.FC<TextFieldProps> = ({
@@ -21,6 +22,7 @@ export const TextField: React.FC<TextFieldProps> = ({
   rightIcon,
   secureTextEntry,
   containerClassName = '',
+  tall = false,
   ...props
 }) => {
   const [isSecure, setIsSecure] = useState(secureTextEntry);
@@ -28,21 +30,27 @@ export const TextField: React.FC<TextFieldProps> = ({
   return (
     <View className={`w-full ${containerClassName}`}>
       <View
-        className={`w-full h-[60px] bg-white border rounded-[24px] px-5 flex-row items-center justify-between ${
-          error ? 'border-red-400' : 'border-[#E1E3E4]'
+        className={`w-full bg-white rounded-[24px] px-[22px] flex-row justify-between ${
+          tall ? 'h-[97px] items-start py-[12px]' : 'h-[60px] items-center'
         }`}
         style={{
+          borderWidth: 0.876,
+          borderColor: error ? '#F87171' : '#E1E3E4',
           shadowColor: '#000',
-          shadowOffset: { width: 0, height: 4 },
+          shadowOffset: { width: 0, height: 7 },
           shadowOpacity: 0.04,
-          shadowRadius: 8,
+          shadowRadius: 13,
           elevation: 2,
         }}
       >
         <TextInput
-          className="flex-1 text-[15px] text-[#1F2937] font-medium pr-2 py-0"
+          className={`flex-1 text-[14px] text-[#0F172A] font-semibold pr-2 py-0 ${
+            tall ? 'h-full' : ''
+          }`}
           placeholderTextColor="#9CA3AF"
           secureTextEntry={isSecure}
+          multiline={tall}
+          textAlignVertical={tall ? 'top' : 'center'}
           {...props}
         />
 
@@ -52,13 +60,13 @@ export const TextField: React.FC<TextFieldProps> = ({
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             {isSecure ? (
-              <EyeOff size={20} color="#9CA3AF" />
+              <EyeOff size={22} color="#9CA3AF" />
             ) : (
-              <Eye size={20} color="#7E5DF6" />
+              <Eye size={22} color="#7E5DF6" />
             )}
           </TouchableOpacity>
         ) : (
-          rightIcon && <View className="ml-2">{rightIcon}</View>
+          rightIcon && <View>{rightIcon}</View>
         )}
       </View>
 

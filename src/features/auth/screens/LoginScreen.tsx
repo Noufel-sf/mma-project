@@ -12,10 +12,11 @@ import { RootStackParamList } from '@/navigation/types';
 import { TextField } from '@/components/ui/TextField';
 import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
+import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { loginSchema } from '@/utils/validation';
 import { useAppDispatch } from '@/store/hooks';
 import { loginSuccess } from '@/store/slices/authSlice';
-import { Mail, Lock } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
@@ -56,18 +57,20 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
         })
       );
       navigation.replace('Main', { screen: 'Feed' });
-    }, 800);
+    }, 600);
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
-        className="px-6 py-4"
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View className="items-center">
-          <View className="w-56 h-48 items-center justify-center my-2">
+        <View className="items-center px-[10px]">
+          {/* Hero Illustration from Figma (aspect 360/234) */}
+          <View className="w-full mb-2" style={{ aspectRatio: 360 / 234 }}>
             <Image
               source={require('@/assets/images/login-illustration.png')}
               className="w-full h-full"
@@ -75,77 +78,89 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          <Text className="text-[28px] font-bold text-black text-center mb-6">
+          {/* Heading */}
+          <Text className="text-[30px] font-bold text-black text-center mb-4">
             Welcome Back!
           </Text>
 
-          <View className="w-full gap-4 mb-3">
-            <TextField
-              placeholder="Email"
-              value={email}
-              onChangeText={(text) => {
-                setEmail(text);
-                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-              }}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              error={errors.email}
-              rightIcon={<Mail size={20} color="#9CA3AF" />}
-            />
+          {/* Content Area */}
+          <View className="w-full px-[22px] gap-[26px]">
+            {/* Form Fields */}
+            <View className="w-full gap-[16px]">
+              <TextField
+                placeholder="Email"
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                }}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                error={errors.email}
+                rightIcon={<FigmaIcon name="message" />}
+              />
 
-            <TextField
-              placeholder="Password"
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                if (errors.password)
-                  setErrors((prev) => ({ ...prev, password: undefined }));
-              }}
-              secureTextEntry
-              error={errors.password}
-              rightIcon={<Lock size={20} color="#9CA3AF" />}
-            />
+              <TextField
+                placeholder="Password"
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (errors.password)
+                    setErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                secureTextEntry
+                error={errors.password}
+                rightIcon={<FigmaIcon name="lock" />}
+              />
+
+              {/* Footer Link: Remember Me / Forgot Password? */}
+              <View className="w-full flex-row items-center justify-end gap-[4px]">
+                <TouchableOpacity onPress={() => setRememberMe(!rememberMe)}>
+                  <Text
+                    className={`text-[14px] ${
+                      rememberMe ? 'text-[#7E5DF6] font-semibold' : 'text-[#9CA3AF]'
+                    }`}
+                  >
+                    Remember Me /
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('ForgotPassword')}
+                >
+                  <Text className="text-[14px] text-[#7E5DF6]">
+                    {' Forgot Password?'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Primary CTA & Create Account */}
+            <View className="w-full items-center gap-[10px]">
+              <Button
+                title="Log In"
+                onPress={handleLogin}
+                loading={loading}
+                fullWidth
+                size="lg"
+              />
+
+              <View className="flex-row items-center justify-center gap-[4px]">
+                <Text className="text-[14px] text-[#9CA3AF]">
+                  Don't have an account?
+                </Text>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('AccountType')}
+                >
+                  <Text className="text-[14px] text-[#7E5DF6]">
+                    Create Account
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
 
-          <View className="w-full flex-row items-center justify-end my-2">
-            <TouchableOpacity
-              onPress={() => setRememberMe(!rememberMe)}
-              className="flex-row items-center mr-1"
-            >
-              <Text className="text-[13px] text-[#9CA3AF]">Remember Me / </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => navigation.navigate('ForgotPassword')}
-            >
-              <Text className="text-[13px] font-semibold text-[#7E5DF6]">
-                Forgot Password?
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <View className="items-center gap-4 mt-6">
-          <Button
-            title="Log In"
-            onPress={handleLogin}
-            loading={loading}
-            fullWidth
-            size="lg"
-          />
-
-          <View className="flex-row items-center justify-center">
-            <Text className="text-[14px] text-[#9CA3AF]">
-              Don't have an account?{' '}
-            </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-              <Text className="text-[14px] font-semibold text-[#7E5DF6]">
-                Create Account
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View className="my-2">
+          <View className="mt-5">
             <PaginationDots total={2} activeIndex={1} />
           </View>
         </View>

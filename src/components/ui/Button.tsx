@@ -43,20 +43,32 @@ export const Button: React.FC<ButtonProps> = ({
           : 'bg-white border-[1.5px] border-[#E8EFF3]'
       } ${
         size === 'sm'
-          ? 'px-4 py-2 min-h-[42px]'
+          ? 'px-5 h-[44px]'
           : size === 'lg'
-          ? 'px-12 py-[18px] min-h-[58px]'
-          : 'px-8 py-[16px] min-h-[54px]'
-      } ${fullWidth ? 'w-full' : ''} ${disabled ? 'opacity-50' : ''}`}
-      style={style}
+          ? 'px-[40px] h-[55px]'
+          : 'px-[36px] h-[55px]'
+      } ${fullWidth ? 'w-full' : ''}`}
+      style={[
+        { opacity: disabled ? 0.5 : 1 },
+        !isPrimary && {
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.04,
+          shadowRadius: 10,
+          elevation: 1,
+        },
+        style,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={isPrimary ? '#FFFFFF' : '#7E5DF6'} />
       ) : (
         <Text
-          className={`font-semibold text-center ${
-            isPrimary ? 'text-white' : 'text-[#1F2937]'
-          } ${size === 'sm' ? 'text-sm' : 'text-[17px]'}`}
+          className={`text-center ${
+            isPrimary
+              ? 'text-white font-medium text-[18px]'
+              : 'text-black font-semibold text-[16px]'
+          }`}
           style={textStyle}
         >
           {title}

@@ -11,8 +11,9 @@ import { RootStackParamList } from '@/navigation/types';
 import { TextField } from '@/components/ui/TextField';
 import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
+import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { resetPasswordSchema } from '@/utils/validation';
-import { Lock } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ResetPassword'>;
 
@@ -40,18 +41,19 @@ export const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
     setTimeout(() => {
       setLoading(false);
       navigation.replace('Login');
-    }, 600);
+    }, 500);
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
-        className="px-6 py-6"
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View className="items-center">
-          <View className="w-56 h-56 items-center justify-center mb-2">
+        <View className="items-center px-[10px]">
+          <View className="w-[260px] h-[260px] items-center justify-center mb-3">
             <Image
               source={require('@/assets/images/reset-pwd-illustration.png')}
               className="w-full h-full"
@@ -59,53 +61,55 @@ export const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          <Text className="text-[28px] font-bold text-black text-center mb-1">
+          <Text className="text-[30px] font-bold text-black text-center mb-2">
             Reset Password
           </Text>
-          <Text className="text-[15px] text-[#6B7280] text-center mb-6">
+          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-6">
             Create a new password.
           </Text>
 
-          <View className="w-full gap-4">
-            <TextField
-              placeholder="New Password"
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                if (errors.password)
-                  setErrors((prev) => ({ ...prev, password: undefined }));
-              }}
-              secureTextEntry
-              error={errors.password}
-              rightIcon={<Lock size={20} color="#9CA3AF" />}
-            />
+          <View className="w-full px-[22px] gap-[26px]">
+            <View className="w-full gap-[16px]">
+              <TextField
+                placeholder="New Password"
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (errors.password)
+                    setErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                secureTextEntry
+                error={errors.password}
+                rightIcon={<FigmaIcon name="lock" />}
+              />
 
-            <TextField
-              placeholder="Confirm Password"
-              value={confirmPassword}
-              onChangeText={(text) => {
-                setConfirmPassword(text);
-                if (errors.confirmPassword)
-                  setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
-              }}
-              secureTextEntry
-              error={errors.confirmPassword}
-              rightIcon={<Lock size={20} color="#9CA3AF" />}
+              <TextField
+                placeholder="Confirm Password"
+                value={confirmPassword}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  if (errors.confirmPassword)
+                    setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                }}
+                secureTextEntry
+                error={errors.confirmPassword}
+                rightIcon={<FigmaIcon name="lock" />}
+              />
+            </View>
+
+            <Button
+              title="Create a new password."
+              onPress={handleResetPassword}
+              variant="primary"
+              loading={loading}
+              fullWidth
+              size="lg"
             />
           </View>
-        </View>
 
-        <View className="items-center gap-5 mt-6 mb-2">
-          <Button
-            title="Create a new password."
-            onPress={handleResetPassword}
-            variant="primary"
-            loading={loading}
-            fullWidth
-            size="lg"
-          />
-
-          <PaginationDots total={2} activeIndex={1} />
+          <View className="mt-6">
+            <PaginationDots total={2} activeIndex={1} />
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
