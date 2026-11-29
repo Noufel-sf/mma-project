@@ -43,4 +43,23 @@ export const ENDPOINTS = {
     NOTIFICATIONS_READ_ALL: '/provider/notifications/read-all',
     REPORTS: '/provider/reports',
   },
+  PARTICIPANT: {
+    HOME: '/participant/home',
+    CHALLENGES: '/participant/challenges',
+    JOIN_CHALLENGE: (id: string) => `/participant/challenges/${id}/join`,
+    PARTICIPATIONS: '/participant/participations',
+    TEAMS: '/participant/teams',
+    TEAM_DETAIL: (id: string) => `/participant/teams/${id}`,
+    INVITE_MEMBER: (teamId: string) => `/participant/teams/${teamId}/invite`,
+    RESPOND_INVITATION: (inviteId: string) =>
+      `/participant/invitations/${inviteId}/respond`,
+    SUBMISSIONS: '/participant/submissions',
+    SUBMISSION_DETAIL: (id: string) => `/participant/submissions/${id}`,
+    EVALUATION_RESULT: (submissionId: string) =>
+      `/participant/submissions/${submissionId}/evaluation`,
+    CERTIFICATES: '/participant/certificates',
+    NOTIFICATIONS: '/participant/notifications',
+    NOTIFICATIONS_READ_ALL: '/participant/notifications/read-all',
+    REPORTS: '/participant/reports',
+  },
 } as const;

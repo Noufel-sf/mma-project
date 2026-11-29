@@ -11,6 +11,10 @@ import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 import { ProviderHomeScreen } from '@/features/provider/screens/ProviderHomeScreen';
 import { ProviderAllChallengesScreen } from '@/features/provider/screens/ProviderAllChallengesScreen';
 import { ProviderSubmissionsListScreen } from '@/features/provider/screens/ProviderSubmissionsListScreen';
+import { ParticipantHomeScreen } from '@/features/participant/screens/ParticipantHomeScreen';
+import { ParticipantSearchFiltersScreen } from '@/features/participant/screens/ParticipantSearchFiltersScreen';
+import { ParticipantMyTeamsScreen } from '@/features/participant/screens/ParticipantMyTeamsScreen';
+import { ParticipantMySubmissionsScreen } from '@/features/participant/screens/ParticipantMySubmissionsScreen';
 import { useAppSelector } from '@/store/hooks';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -62,6 +66,29 @@ const TabIcon: React.FC<{ name: keyof MainTabParamList; color: string }> = ({
     );
   }
 
+  if (name === 'Teams') {
+    return (
+      <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
+        <Path
+          d="M8.5 10.5C10.433 10.5 12 8.933 12 7C12 5.067 10.433 3.5 8.5 3.5C6.567 3.5 5 5.067 5 7C5 8.933 6.567 10.5 8.5 10.5Z"
+          {...strokeProps}
+        />
+        <Path
+          d="M14.5 9.8C15.9359 9.8 17.1 8.63594 17.1 7.2C17.1 5.76406 15.9359 4.6 14.5 4.6"
+          {...strokeProps}
+        />
+        <Path
+          d="M3.2 17.2C3.2 14.7 5.5 13.2 8.5 13.2C11.5 13.2 13.8 14.7 13.8 17.2"
+          {...strokeProps}
+        />
+        <Path
+          d="M15.4 13.5C17.4 13.9 18.8 15 18.8 17.2"
+          {...strokeProps}
+        />
+      </Svg>
+    );
+  }
+
   if (name === 'About') {
     return (
       <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
@@ -92,20 +119,28 @@ const TabIcon: React.FC<{ name: keyof MainTabParamList; color: string }> = ({
 const tabLabels: Record<keyof MainTabParamList, string> = {
   Feed: 'Home',
   Challenges: 'Challenges',
+  Teams: 'Teams',
   About: 'About',
   Profile: 'Profile',
 };
 
-const FloatingPillTabBar: React.FC<BottomTabBarProps & { isProvider: boolean }> = ({
-  state,
-  navigation,
-  isProvider,
-}) => {
+const FloatingPillTabBar: React.FC<
+  BottomTabBarProps & { isProvider: boolean; isAuthenticatedParticipant: boolean }
+> = ({ state, navigation, isProvider, isAuthenticatedParticipant }) => {
   const insets = useSafeAreaInsets();
   const labels: Record<keyof MainTabParamList, string> = isProvider
     ? {
         Feed: 'Home',
         Challenges: 'Challenges',
+        Teams: 'Teams',
+        About: 'Submissions',
+        Profile: 'Profile',
+      }
+    : isAuthenticatedParticipant
+    ? {
+        Feed: 'Home',
+        Challenges: 'Challenges',
+        Teams: 'Teams',
         About: 'Submissions',
         Profile: 'Profile',
       }
@@ -198,24 +233,56 @@ const FloatingPillTabBar: React.FC<BottomTabBarProps & { isProvider: boolean }> 
 
 export const MainTabNavigator: React.FC = () => {
   const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const isProvider = selectedRole === 'provider';
+  const isAuthenticatedParticipant = isAuthenticated && !isProvider;
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <FloatingPillTabBar {...props} isProvider={isProvider} />}
+      tabBar={(props) => (
+        <FloatingPillTabBar
+          {...props}
+          isProvider={isProvider}
+          isAuthenticatedParticipant={isAuthenticatedParticipant}
+        />
+      )}
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen
         name="Feed"
-        component={(isProvider ? ProviderHomeScreen : PublicHomeScreen) as any}
+        component={
+          (isProvider
+            ? ProviderHomeScreen
+            : isAuthenticatedParticipant
+            ? ParticipantHomeScreen
+            : PublicHomeScreen) as any
+        }
       />
       <Tab.Screen
         name="Challenges"
-        component={(isProvider ? ProviderAllChallengesScreen : ChallengesFeedScreen) as any}
+        component={
+          (isProvider
+            ? ProviderAllChallengesScreen
+            : isAuthenticatedParticipant
+            ? ParticipantSearchFiltersScreen
+            : ChallengesFeedScreen) as any
+        }
       />
+      {isAuthenticatedParticipant && (
+        <Tab.Screen
+          name="Teams"
+          component={ParticipantMyTeamsScreen as any}
+        />
+      )}
       <Tab.Screen
         name="About"
-        component={(isProvider ? ProviderSubmissionsListScreen : HowItWorksScreen) as any}
+        component={
+          (isProvider
+            ? ProviderSubmissionsListScreen
+            : isAuthenticatedParticipant
+            ? ParticipantMySubmissionsScreen
+            : HowItWorksScreen) as any
+        }
       />
       <Tab.Screen name="Profile" component={ProfileScreen as any} />
     </Tab.Navigator>

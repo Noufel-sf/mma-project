@@ -3,6 +3,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 export type MainTabParamList = {
   Feed: undefined;
   Challenges: undefined;
+  Teams: undefined;
   About: undefined;
   Profile: undefined;
 };
@@ -53,4 +54,21 @@ export type RootStackParamList = {
   ProviderRewardsManagement: { challengeId?: string } | undefined;
   ProviderReportComplaint: undefined;
   ProviderNotifications: undefined;
+  ParticipantChallengeDetails: { challengeId?: string } | undefined;
+  ParticipantJoinMode: { challengeId?: string } | undefined;
+  ParticipantJoinConfirmation:
+    | { challengeId?: string; mode?: 'solo' | 'team' }
+    | undefined;
+  ParticipantMyParticipations: undefined;
+  ParticipantCreateTeam: undefined;
+  ParticipantTeamDetails: { teamId?: string } | undefined;
+  ParticipantInviteMembers: { teamId?: string } | undefined;
+  ParticipantTeamInvitation: undefined;
+  ParticipantSubmitSolution: { challengeId?: string } | undefined;
+  ParticipantUploadFiles: undefined;
+  ParticipantEditSubmission: { submissionId?: string } | undefined;
+  ParticipantEvaluationResult: { submissionId?: string } | undefined;
+  ParticipantCertificates: undefined;
+  ParticipantReportComplaint: undefined;
+  ParticipantNotifications: undefined;
 };

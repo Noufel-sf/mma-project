@@ -31,6 +31,16 @@ export interface ProviderChallengeDraft {
   fastTrackInterview: boolean;
 }
 
+export interface ParticipantSolutionDraft {
+  challengeId: string;
+  joinMode: 'solo' | 'team';
+  selectedTeamId: string;
+  solutionTitle: string;
+  repoUrl: string;
+  summary: string;
+  attachedFiles: Array<{ name: string; statusLabel: string; isUploading?: boolean }>;
+}
+
 interface ChallengesState {
   challenges: Challenge[];
   selectedCategory: string;
@@ -39,6 +49,7 @@ interface ChallengesState {
   selectedProviderChallengeId: string;
   selectedSubmissionId: string;
   providerDraft: ProviderChallengeDraft;
+  participantDraft: ParticipantSolutionDraft;
 }
 
 const initialChallenges: Challenge[] = [
@@ -97,6 +108,20 @@ const initialProviderDraft: ProviderChallengeDraft = {
   fastTrackInterview: true,
 };
 
+const initialParticipantDraft: ParticipantSolutionDraft = {
+  challengeId: 'ch-1',
+  joinMode: 'team',
+  selectedTeamId: 'team-1',
+  solutionTitle: 'Predictive Bus Mesh Routing Engine v2',
+  repoUrl: 'https://github.com/atlas-builders/bus-mesh',
+  summary: 'Cuts Algiers bus wait time by 24% via Graph ML',
+  attachedFiles: [
+    { name: 'architecture_deck.pdf', statusLabel: '3.2 MB · Uploaded' },
+    { name: 'source_code_release.zip', statusLabel: '14.8 MB · Uploaded' },
+    { name: 'demo_walkthrough.mp4', statusLabel: 'Uploading 68%...', isUploading: true },
+  ],
+};
+
 const initialState: ChallengesState = {
   challenges: initialChallenges,
   selectedCategory: 'All',
@@ -105,6 +130,7 @@ const initialState: ChallengesState = {
   selectedProviderChallengeId: 'ch-201',
   selectedSubmissionId: 'sub-1',
   providerDraft: initialProviderDraft,
+  participantDraft: initialParticipantDraft,
 };
 
 export const challengesSlice = createSlice({
@@ -135,6 +161,12 @@ export const challengesSlice = createSlice({
     resetProviderDraft: (state) => {
       state.providerDraft = initialProviderDraft;
     },
+    updateParticipantDraft: (
+      state,
+      action: PayloadAction<Partial<ParticipantSolutionDraft>>
+    ) => {
+      state.participantDraft = { ...state.participantDraft, ...action.payload };
+    },
   },
 });
 
@@ -146,6 +178,7 @@ export const {
   setSelectedSubmissionId,
   updateProviderDraft,
   resetProviderDraft,
+  updateParticipantDraft,
 } = challengesSlice.actions;
 
 export default challengesSlice.reducer;

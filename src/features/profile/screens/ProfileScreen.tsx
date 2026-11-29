@@ -118,9 +118,9 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() =>
-            isProvider
-              ? navigation.navigate('ProviderNotifications')
-              : Alert.alert('Notifications', 'You are all caught up!')
+            navigation.navigate(
+              isProvider ? 'ProviderNotifications' : 'ParticipantNotifications'
+            )
           }
           className="w-[44px] h-[44px] rounded-full bg-white items-center justify-center border border-[#F3F4F6]"
           style={{ elevation: 1 }}
@@ -488,9 +488,11 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
               </View>
               <TouchableOpacity
                 onPress={() =>
-                  isProvider
-                    ? navigation.navigate('ProviderReportComplaint')
-                    : Alert.alert('Report & Complaint', 'Your report form is ready.')
+                  navigation.navigate(
+                    isProvider
+                      ? 'ProviderReportComplaint'
+                      : 'ParticipantReportComplaint'
+                  )
                 }
                 className="flex-row items-center justify-between"
               >

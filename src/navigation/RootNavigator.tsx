@@ -39,6 +39,21 @@ import { ProviderWinnerSelectionScreen } from '@/features/provider/screens/Provi
 import { ProviderRewardsManagementScreen } from '@/features/provider/screens/ProviderRewardsManagementScreen';
 import { ProviderReportComplaintScreen } from '@/features/provider/screens/ProviderReportComplaintScreen';
 import { ProviderNotificationsScreen } from '@/features/provider/screens/ProviderNotificationsScreen';
+import { ParticipantChallengeDetailsScreen } from '@/features/participant/screens/ParticipantChallengeDetailsScreen';
+import { ParticipantJoinModeScreen } from '@/features/participant/screens/ParticipantJoinModeScreen';
+import { ParticipantJoinConfirmationScreen } from '@/features/participant/screens/ParticipantJoinConfirmationScreen';
+import { ParticipantMyParticipationsScreen } from '@/features/participant/screens/ParticipantMyParticipationsScreen';
+import { ParticipantCreateTeamScreen } from '@/features/participant/screens/ParticipantCreateTeamScreen';
+import { ParticipantTeamDetailsScreen } from '@/features/participant/screens/ParticipantTeamDetailsScreen';
+import { ParticipantInviteMembersScreen } from '@/features/participant/screens/ParticipantInviteMembersScreen';
+import { ParticipantTeamInvitationScreen } from '@/features/participant/screens/ParticipantTeamInvitationScreen';
+import { ParticipantSubmitSolutionScreen } from '@/features/participant/screens/ParticipantSubmitSolutionScreen';
+import { ParticipantUploadFilesScreen } from '@/features/participant/screens/ParticipantUploadFilesScreen';
+import { ParticipantEditSubmissionScreen } from '@/features/participant/screens/ParticipantEditSubmissionScreen';
+import { ParticipantEvaluationResultScreen } from '@/features/participant/screens/ParticipantEvaluationResultScreen';
+import { ParticipantCertificatesScreen } from '@/features/participant/screens/ParticipantCertificatesScreen';
+import { ParticipantReportComplaintScreen } from '@/features/participant/screens/ParticipantReportComplaintScreen';
+import { ParticipantNotificationsScreen } from '@/features/participant/screens/ParticipantNotificationsScreen';
 import { MainTabNavigator } from '@/navigation/MainTabNavigator';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -163,6 +178,81 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen
         name="ProviderNotifications"
         component={ProviderNotificationsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantChallengeDetails"
+        component={ParticipantChallengeDetailsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantJoinMode"
+        component={ParticipantJoinModeScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantJoinConfirmation"
+        component={ParticipantJoinConfirmationScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantMyParticipations"
+        component={ParticipantMyParticipationsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantCreateTeam"
+        component={ParticipantCreateTeamScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantTeamDetails"
+        component={ParticipantTeamDetailsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantInviteMembers"
+        component={ParticipantInviteMembersScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantTeamInvitation"
+        component={ParticipantTeamInvitationScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantSubmitSolution"
+        component={ParticipantSubmitSolutionScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantUploadFiles"
+        component={ParticipantUploadFilesScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantEditSubmission"
+        component={ParticipantEditSubmissionScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantEvaluationResult"
+        component={ParticipantEvaluationResultScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantCertificates"
+        component={ParticipantCertificatesScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantReportComplaint"
+        component={ParticipantReportComplaintScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantNotifications"
+        component={ParticipantNotificationsScreen}
         options={{ animation: 'slide_from_right' }}
       />
     </Stack.Navigator>

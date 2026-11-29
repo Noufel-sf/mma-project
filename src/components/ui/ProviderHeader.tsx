@@ -4,6 +4,7 @@ import { ArrowLeft, Bell } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
+import { useAppSelector } from '@/store/hooks';
 
 interface ProviderHeaderProps {
   title: string;
@@ -11,6 +12,7 @@ interface ProviderHeaderProps {
   showBack?: boolean;
   showBell?: boolean;
   unreadCount?: number;
+  bellRoute?: 'ProviderNotifications' | 'ParticipantNotifications';
 }
 
 export const ProviderHeader: React.FC<ProviderHeaderProps> = ({
@@ -19,8 +21,10 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({
   showBack = true,
   showBell = true,
   unreadCount = 3,
+  bellRoute,
 }) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const selectedRole = useAppSelector((s) => s.auth.selectedRole);
 
   const handleBack = () => {
     if (onBack) {
@@ -31,7 +35,12 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({
   };
 
   const handleNotifications = () => {
-    navigation.navigate('ProviderNotifications');
+    const target =
+      bellRoute ??
+      (selectedRole === 'provider'
+        ? 'ProviderNotifications'
+        : 'ParticipantNotifications');
+    navigation.navigate(target);
   };
 
   return (
