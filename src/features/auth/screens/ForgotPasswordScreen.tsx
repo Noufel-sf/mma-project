@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Image,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,13 +15,15 @@ import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { forgotPasswordSchema } from '@/utils/validation';
+import { useForgotPasswordMutation } from '@/hooks/queries/useAuthQueries';
+import { ApiError } from '@/services/api/client';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ForgotPassword'>;
 
 export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | undefined>();
-  const [loading, setLoading] = useState(false);
+  const forgotMutation = useForgotPasswordMutation();
 
   const handleVerifyEmail = () => {
     const result = forgotPasswordSchema.safeParse({ email });
@@ -30,23 +33,31 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setError(undefined);
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      navigation.navigate('OtpVerification', { email });
-    }, 500);
+    forgotMutation.mutate(
+      { email },
+      {
+        onSuccess: () => {
+          navigation.navigate('OtpVerification', { email });
+        },
+        onError: (err) => {
+          Alert.alert(
+            'Request Failed',
+            err instanceof ApiError ? err.message : 'Unable to send reset code.'
+          );
+        },
+      }
+    );
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20, paddingHorizontal: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center px-[10px]">
+        <View className="items-center">
           <View className="w-[260px] h-[260px] items-center justify-center mb-3">
             <Image
               source={require('@/assets/images/forgot-pwd-illustration.png')}
@@ -58,11 +69,11 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
           <Text className="text-[30px] font-bold text-black text-center mb-2">
             Forgot Password
           </Text>
-          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-6 px-4">
+          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-6 px-2">
             Enter your email to reset your password.
           </Text>
 
-          <View className="w-full px-[22px] gap-[30px]">
+          <View className="w-full gap-[30px]">
             <TextField
               placeholder="Email"
               value={email}
@@ -87,7 +98,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
                 title="Verify Email"
                 onPress={handleVerifyEmail}
                 variant="primary"
-                loading={loading}
+                loading={forgotMutation.isPending}
                 style={{ width: 178 }}
               />
             </View>

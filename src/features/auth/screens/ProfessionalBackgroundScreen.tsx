@@ -14,6 +14,10 @@ import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { OptionCard } from '@/components/ui/OptionCard';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { updateSignupDraft } from '@/store/slices/authSlice';
+import { useCompleteParticipantMutation } from '@/hooks/queries/useProfileQueries';
+import { ApiError } from '@/services/api/client';
 import { Check } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProfessionalBackground'>;
@@ -40,6 +44,10 @@ const interestOptions = [
 ];
 
 export const ProfessionalBackgroundScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useAppDispatch();
+  const signupDraft = useAppSelector((state) => state.auth.signupDraft);
+  const completeMutation = useCompleteParticipantMutation();
+
   const [selectedSkills, setSelectedSkills] = useState<string[]>(['UI/UX Design']);
   const [otherSkill, setOtherSkill] = useState('');
   const [selectedInterests, setSelectedInterests] = useState<string[]>(['Technology']);
@@ -55,7 +63,34 @@ export const ProfessionalBackgroundScreen: React.FC<Props> = ({ navigation }) =>
       Alert.alert('Terms & Conditions', 'Please agree to the Terms & Conditions to continue.');
       return;
     }
-    navigation.navigate('SignupSuccess');
+
+    const skills = otherSkill.trim()
+      ? [...selectedSkills, otherSkill.trim()]
+      : selectedSkills;
+    const interests = otherInterest.trim()
+      ? [...selectedInterests, otherInterest.trim()]
+      : selectedInterests;
+
+    dispatch(updateSignupDraft({ skills, interests }));
+
+    completeMutation.mutate(
+      {
+        ...signupDraft,
+        skills,
+        interests,
+      },
+      {
+        onSuccess: () => {
+          navigation.navigate('SignupSuccess');
+        },
+        onError: (err) => {
+          Alert.alert(
+            'Profile Submission Error',
+            err instanceof ApiError ? err.message : 'Unable to save profile.'
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -158,6 +193,7 @@ export const ProfessionalBackgroundScreen: React.FC<Props> = ({ navigation }) =>
               title="next"
               onPress={handleNext}
               variant="primary"
+              loading={completeMutation.isPending}
               style={{ width: 116 }}
             />
           </View>

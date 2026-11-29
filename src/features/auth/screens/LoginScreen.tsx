@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,18 +16,17 @@ import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { loginSchema } from '@/utils/validation';
-import { useAppDispatch } from '@/store/hooks';
-import { loginSuccess } from '@/store/slices/authSlice';
+import { useLoginMutation } from '@/hooks/queries/useAuthQueries';
+import { ApiError } from '@/services/api/client';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
-  const dispatch = useAppDispatch();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [loading, setLoading] = useState(false);
+  const loginMutation = useLoginMutation();
 
   const handleLogin = () => {
     const result = loginSchema.safeParse({ email, password });
@@ -41,35 +41,32 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setErrors({});
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      dispatch(
-        loginSuccess({
-          id: 'user-1',
-          fullName: 'Eugenia Babajanyan',
-          email,
-          role: 'seeker',
-          professionalTitle: 'Full-Stack Developer',
-          location: 'Algiers, Algeria',
-          memberSince: '2026',
-        })
-      );
-      navigation.replace('Main', { screen: 'Feed' });
-    }, 600);
+    loginMutation.mutate(
+      { email, password, rememberMe },
+      {
+        onSuccess: () => {
+          navigation.replace('Main', { screen: 'Feed' });
+        },
+        onError: (err) => {
+          const msg =
+            err instanceof ApiError
+              ? err.message
+              : 'Unable to sign in. Please check your credentials.';
+          Alert.alert('Login Failed', msg);
+        },
+      }
+    );
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16, paddingHorizontal: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center px-[10px]">
-          {/* Hero Illustration from Figma (aspect 360/234) */}
+        <View className="items-center">
           <View className="w-full mb-2" style={{ aspectRatio: 360 / 234 }}>
             <Image
               source={require('@/assets/images/login-illustration.png')}
@@ -78,14 +75,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          {/* Heading */}
           <Text className="text-[30px] font-bold text-black text-center mb-4">
             Welcome Back!
           </Text>
 
-          {/* Content Area */}
-          <View className="w-full px-[22px] gap-[26px]">
-            {/* Form Fields */}
+          <View className="w-full gap-[26px]">
             <View className="w-full gap-[16px]">
               <TextField
                 placeholder="Email"
@@ -113,7 +107,6 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                 rightIcon={<FigmaIcon name="lock" />}
               />
 
-              {/* Footer Link: Remember Me / Forgot Password? */}
               <View className="w-full flex-row items-center justify-end gap-[4px]">
                 <TouchableOpacity onPress={() => setRememberMe(!rememberMe)}>
                   <Text
@@ -135,12 +128,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             </View>
 
-            {/* Primary CTA & Create Account */}
             <View className="w-full items-center gap-[10px]">
               <Button
                 title="Log In"
                 onPress={handleLogin}
-                loading={loading}
+                loading={loginMutation.isPending}
                 fullWidth
                 size="lg"
               />

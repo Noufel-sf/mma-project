@@ -15,6 +15,11 @@ import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { OtpEnvelopeIllustration } from '@/components/ui/OtpEnvelopeIllustration';
 import { useAppSelector } from '@/store/hooks';
+import {
+  useResendCodeMutation,
+  useVerifyEmailMutation,
+} from '@/hooks/queries/useAuthQueries';
+import { ApiError } from '@/services/api/client';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SignupEmailVerify'>;
 
@@ -23,8 +28,10 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
   const selectedRole = useAppSelector((state) => state.auth.selectedRole);
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [focusedIndex, setFocusedIndex] = useState(0);
-  const [loading, setLoading] = useState(false);
   const inputRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>([]);
+
+  const verifyMutation = useVerifyEmailMutation();
+  const resendMutation = useResendCodeMutation();
 
   const totalDots = selectedRole === 'provider' ? 6 : 7;
 
@@ -47,37 +54,54 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
   };
 
   const handleVerify = () => {
-    if (loading) return;
+    if (verifyMutation.isPending) return;
     const fullCode = code.join('');
     if (fullCode.length < 6) {
       Alert.alert('Incomplete Code', 'Please enter the full 6-digit verification code.');
       return;
     }
 
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      if (selectedRole === 'provider') {
-        navigation.navigate('ProviderOrgInfo');
-      } else {
-        navigation.navigate('CompleteProfile');
+    verifyMutation.mutate(
+      { email, code: fullCode },
+      {
+        onSuccess: () => {
+          if (selectedRole === 'provider') {
+            navigation.navigate('ProviderOrgInfo');
+          } else {
+            navigation.navigate('CompleteProfile');
+          }
+        },
+        onError: (err) => {
+          const msg =
+            err instanceof ApiError
+              ? err.message
+              : 'Verification failed. Please check your code.';
+          Alert.alert('Verification Error', msg);
+        },
       }
-    }, 400);
+    );
   };
 
   const handleResend = () => {
-    Alert.alert('Code Sent', `A new verification code has been sent to ${email || 'your email'}`);
+    resendMutation.mutate(email, {
+      onSuccess: () => {
+        Alert.alert('Code Sent', `A new verification code has been sent to ${email || 'your email'}`);
+      },
+      onError: (err) => {
+        Alert.alert('Resend Failed', err instanceof ApiError ? err.message : 'Unable to resend code.');
+      },
+    });
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="topLeft" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 24 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 24, paddingHorizontal: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center px-[10px]">
+        <View className="items-center">
           <View className="mb-6">
             <OtpEnvelopeIllustration />
           </View>
@@ -85,11 +109,11 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
           <Text className="text-[30px] font-bold text-black text-center mb-2">
             Email Verification
           </Text>
-          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-7 px-4 leading-[24px]">
+          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-7 px-2 leading-[24px]">
             {"We've sent a verification code to your email address. Enter the code below to verify your account."}
           </Text>
 
-          <View className="w-full px-[22px] gap-[26px]">
+          <View className="w-full gap-[26px]">
             <View className="flex-row items-center justify-center gap-[6px]">
               {code.map((digit, idx) => {
                 const isFocused = focusedIndex === idx;
@@ -133,7 +157,7 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
                   title="Verify Email"
                   onPress={handleVerify}
                   variant="primary"
-                  loading={loading}
+                  loading={verifyMutation.isPending}
                   style={{ width: 178 }}
                 />
               </View>
@@ -142,7 +166,7 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
                 <Text className="text-[14px] text-[#9CA3AF]">
                   {"Didn't receive the code"}
                 </Text>
-                <TouchableOpacity onPress={handleResend}>
+                <TouchableOpacity onPress={handleResend} disabled={resendMutation.isPending}>
                   <Text className="text-[14px] text-[#7E5DF6]">
                     Resend Code
                   </Text>

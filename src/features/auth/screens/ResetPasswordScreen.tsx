@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Image,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,14 +15,17 @@ import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { resetPasswordSchema } from '@/utils/validation';
+import { useResetPasswordMutation } from '@/hooks/queries/useAuthQueries';
+import { ApiError } from '@/services/api/client';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ResetPassword'>;
 
-export const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
+export const ResetPasswordScreen: React.FC<Props> = ({ route, navigation }) => {
+  const email = route?.params?.email || '';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<{ password?: string; confirmPassword?: string }>({});
-  const [loading, setLoading] = useState(false);
+  const resetMutation = useResetPasswordMutation();
 
   const handleResetPassword = () => {
     const result = resetPasswordSchema.safeParse({ password, confirmPassword });
@@ -36,23 +40,31 @@ export const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setErrors({});
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      navigation.replace('Login');
-    }, 500);
+    resetMutation.mutate(
+      { email, password },
+      {
+        onSuccess: () => {
+          navigation.replace('Login');
+        },
+        onError: (err) => {
+          Alert.alert(
+            'Reset Failed',
+            err instanceof ApiError ? err.message : 'Unable to reset password.'
+          );
+        },
+      }
+    );
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 20, paddingHorizontal: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center px-[10px]">
+        <View className="items-center">
           <View className="w-[260px] h-[260px] items-center justify-center mb-3">
             <Image
               source={require('@/assets/images/reset-pwd-illustration.png')}
@@ -68,7 +80,7 @@ export const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
             Create a new password.
           </Text>
 
-          <View className="w-full px-[22px] gap-[26px]">
+          <View className="w-full gap-[26px]">
             <View className="w-full gap-[16px]">
               <TextField
                 placeholder="New Password"
@@ -101,7 +113,7 @@ export const ResetPasswordScreen: React.FC<Props> = ({ navigation }) => {
               title="Create a new password."
               onPress={handleResetPassword}
               variant="primary"
-              loading={loading}
+              loading={resetMutation.isPending}
               fullWidth
               size="lg"
             />

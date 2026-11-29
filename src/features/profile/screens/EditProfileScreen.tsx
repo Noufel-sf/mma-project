@@ -12,8 +12,9 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { Button } from '@/components/ui/Button';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { loginSuccess } from '@/store/slices/authSlice';
+import { useAppSelector } from '@/store/hooks';
+import { useUpdateProfileMutation } from '@/hooks/queries/useProfileQueries';
+import { ApiError } from '@/services/api/client';
 import { ArrowLeft, Bell } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProfile'>;
@@ -21,26 +22,26 @@ type Props = NativeStackScreenProps<RootStackParamList, 'EditProfile'>;
 const skillChoices = ['UI/UX Design', 'React Native', 'Python'];
 
 export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
-  const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+  const updateProfileMutation = useUpdateProfileMutation();
 
   const [fullName, setFullName] = useState(user?.fullName || 'Amina Benali');
   const [title, setTitle] = useState(
     user?.professionalTitle || 'Senior Product Designer & CS Grad'
   );
   const [bio, setBio] = useState(
-    'Human-centered AI & FinTech designer in Algiers.'
+    user?.bio || 'Human-centered AI & FinTech designer in Algiers.'
   );
   const [education, setEducation] = useState(
-    'ESI Algiers · MSc Computer Science (2025)'
+    user?.education || 'ESI Algiers · MSc Computer Science (2025)'
   );
-  const [portfolio, setPortfolio] = useState('https://github.com/amina-benali');
+  const [portfolio, setPortfolio] = useState(
+    user?.portfolioUrl || 'https://github.com/amina-benali'
+  );
   const [focusedField, setFocusedField] = useState<string>('bio');
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([
-    'UI/UX Design',
-    'React Native',
-  ]);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(
+    user?.skills?.length ? user.skills : ['UI/UX Design', 'React Native']
+  );
 
   const initials = fullName
     .split(' ')
@@ -56,20 +57,29 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleSave = () => {
-    dispatch(
-      loginSuccess({
-        id: user?.id || 'user-1',
+    updateProfileMutation.mutate(
+      {
         fullName,
-        email: user?.email || 'amina.benali@point43.dz',
-        role: user?.role || selectedRole,
         professionalTitle: title,
-        location: user?.location || 'Algiers, DZ',
-        memberSince: user?.memberSince || '2026',
-      })
+        bio,
+        education,
+        portfolioUrl: portfolio,
+        skills: selectedSkills,
+      },
+      {
+        onSuccess: () => {
+          Alert.alert('Profile Updated', 'Your profile changes have been saved.', [
+            { text: 'OK', onPress: () => navigation.goBack() },
+          ]);
+        },
+        onError: (err) => {
+          Alert.alert(
+            'Update Failed',
+            err instanceof ApiError ? err.message : 'Unable to save profile changes.'
+          );
+        },
+      }
     );
-    Alert.alert('Profile Updated', 'Your profile changes have been saved.', [
-      { text: 'OK', onPress: () => navigation.goBack() },
-    ]);
   };
 
   const renderField = (
@@ -193,6 +203,7 @@ export const EditProfileScreen: React.FC<Props> = ({ navigation }) => {
           <Button
             title="Save Changes"
             onPress={handleSave}
+            loading={updateProfileMutation.isPending}
             variant="primary"
             style={{ flex: 1.15 }}
           />

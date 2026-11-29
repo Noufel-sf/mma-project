@@ -14,10 +14,13 @@ import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
+import { useAppDispatch } from '@/store/hooks';
+import { updateSignupDraft } from '@/store/slices/authSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CompleteProfile'>;
 
 export const CompleteProfileScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useAppDispatch();
   const [country, setCountry] = useState('');
   const [city, setCity] = useState('');
   const [phone, setPhone] = useState('');
@@ -25,6 +28,7 @@ export const CompleteProfileScreen: React.FC<Props> = ({ navigation }) => {
   const [photoAdded, setPhotoAdded] = useState(false);
 
   const handleNext = () => {
+    dispatch(updateSignupDraft({ country, city, phone, bio }));
     navigation.navigate('BackgroundIntro');
   };
 

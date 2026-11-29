@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { OptionCard } from '@/components/ui/OptionCard';
+import { useAppDispatch } from '@/store/hooks';
+import { updateSignupDraft } from '@/store/slices/authSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'StatusField'>;
 
@@ -35,6 +37,7 @@ const fieldsOfStudy = [
 ];
 
 export const StatusFieldScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useAppDispatch();
   const [selectedStatus, setSelectedStatus] = useState('High School Student');
   const [otherStatus, setOtherStatus] = useState('');
   const [selectedField, setSelectedField] = useState('Computer Science');
@@ -118,7 +121,15 @@ export const StatusFieldScreen: React.FC<Props> = ({ navigation }) => {
             />
             <Button
               title="next"
-              onPress={() => navigation.navigate('ProfessionalBackground')}
+              onPress={() => {
+                dispatch(
+                  updateSignupDraft({
+                    professionalStatus: otherStatus.trim() || selectedStatus,
+                    fieldOfStudy: otherField.trim() || selectedField,
+                  })
+                );
+                navigation.navigate('ProfessionalBackground');
+              }}
               variant="primary"
               style={{ width: 116 }}
             />

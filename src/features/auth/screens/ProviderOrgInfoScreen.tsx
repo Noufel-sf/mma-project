@@ -13,10 +13,13 @@ import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
+import { useAppDispatch } from '@/store/hooks';
+import { updateSignupDraft } from '@/store/slices/authSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProviderOrgInfo'>;
 
 export const ProviderOrgInfoScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useAppDispatch();
   const [orgName, setOrgName] = useState('');
   const [orgType, setOrgType] = useState('');
   const [industry, setIndustry] = useState('');
@@ -93,7 +96,18 @@ export const ProviderOrgInfoScreen: React.FC<Props> = ({ navigation }) => {
               />
               <Button
                 title="next"
-                onPress={() => navigation.navigate('ProviderOrgType')}
+                onPress={() => {
+                  dispatch(
+                    updateSignupDraft({
+                      organizationName: orgName,
+                      organizationType: orgType,
+                      industry,
+                      country,
+                      website,
+                    })
+                  );
+                  navigation.navigate('ProviderOrgType');
+                }}
                 variant="primary"
                 style={{ width: 116 }}
               />

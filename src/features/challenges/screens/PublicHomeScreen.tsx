@@ -10,6 +10,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { Button } from '@/components/ui/Button';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { useChallengesQuery } from '@/hooks/queries/useChallengesQueries';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Main'>;
 
@@ -38,11 +39,21 @@ const featuredChallenges = [
 
 export const PublicHomeScreen: React.FC<Props> = ({ navigation }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const { data } = useChallengesQuery({ category: selectedCategory, limit: 4 });
 
-  const visibleChallenges =
-    selectedCategory === 'All'
-      ? featuredChallenges
-      : featuredChallenges.filter((c) => c.category === selectedCategory);
+  const visibleChallenges = data?.items?.length
+    ? data.items.map((item) => ({
+        id: item.id,
+        category: item.category,
+        status: item.status,
+        title: item.title,
+        meta: `by ${item.providerName} · Deadline ${item.deadline}`,
+        reward: item.reward,
+        cta: item.status === 'Closed' ? 'View Archive' : 'View Details',
+      }))
+    : selectedCategory === 'All'
+    ? featuredChallenges
+    : featuredChallenges.filter((c) => c.category === selectedCategory);
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>

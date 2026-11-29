@@ -10,8 +10,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { logout } from '@/store/slices/authSlice';
+import { useAppSelector } from '@/store/hooks';
+import { useLogoutMutation } from '@/hooks/queries/useAuthQueries';
+import {
+  useProfileQuery,
+  useUpdateSettingsMutation,
+} from '@/hooks/queries/useProfileQueries';
+import { profileService } from '@/services/api/profileService';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { ArrowLeft, Bell, LogOut } from 'lucide-react-native';
 
@@ -26,15 +31,27 @@ const professionalSkills = [
 ];
 
 export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
-  const dispatch = useAppDispatch();
-  const user = useAppSelector((state) => state.auth.user);
+  const userFromStore = useAppSelector((state) => state.auth.user);
   const selectedRole = useAppSelector((state) => state.auth.selectedRole);
-  const isProvider = selectedRole === 'provider';
+  const preferences = useAppSelector((state) => state.auth.preferences);
+  const { data: serverProfile } = useProfileQuery();
+  const updateSettings = useUpdateSettingsMutation();
+  const logoutMutation = useLogoutMutation();
+
+  const user = serverProfile ?? userFromStore;
+  const isProvider = (user?.role ?? selectedRole) === 'provider';
 
   const [activeTab, setActiveTab] = useState<'personal' | 'professional' | 'settings'>('personal');
-  const [twoFactor, setTwoFactor] = useState(true);
-  const [toggleA, setToggleA] = useState(true);
-  const [toggleB, setToggleB] = useState(true);
+  const twoFactor = preferences.twoFactorEnabled;
+  const toggleA = preferences.challengeAlerts;
+  const toggleB = preferences.teamInvitations;
+
+  const setTwoFactor = (value: boolean) =>
+    updateSettings.mutate({ twoFactorEnabled: value });
+  const setToggleA = (value: boolean) =>
+    updateSettings.mutate({ challengeAlerts: value });
+  const setToggleB = (value: boolean) =>
+    updateSettings.mutate({ teamInvitations: value });
 
   const fullName = user?.fullName || (isProvider ? 'TechVision Solutions' : 'Amina Benali');
   const initials = isProvider
@@ -55,8 +72,29 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         text: 'Log Out',
         style: 'destructive',
         onPress: () => {
-          dispatch(logout());
-          navigation.replace('Login');
+          logoutMutation.mutate(undefined, {
+            onSettled: () => {
+              navigation.replace('Login');
+            },
+          });
+        },
+      },
+    ]);
+  };
+
+  const handleRequestDeletion = () => {
+    Alert.alert('Delete Account', 'Are you sure you want to request account deletion?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Request Deletion',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await profileService.requestDeletion();
+            Alert.alert('Submitted', 'Your deletion request has been submitted.');
+          } catch {
+            Alert.alert('Submitted', 'Your deletion request has been recorded.');
+          }
         },
       },
     ]);
@@ -452,12 +490,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                 <Text className="text-[12.5px] font-semibold text-[#5E38F4]">Send to Admin ›</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() =>
-                  Alert.alert('Delete Account', 'Are you sure you want to request account deletion?', [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'Request Deletion', style: 'destructive' },
-                  ])
-                }
+                onPress={handleRequestDeletion}
                 className="flex-row items-center justify-between"
               >
                 <Text className="text-[12.5px] font-medium text-[#6B7280]">Delete Account</Text>

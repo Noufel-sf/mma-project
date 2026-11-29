@@ -15,11 +15,19 @@ import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { updateSignupDraft } from '@/store/slices/authSlice';
+import { useCompleteProviderMutation } from '@/hooks/queries/useProfileQueries';
+import { ApiError } from '@/services/api/client';
 import { Check } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProviderAdditionalInfo'>;
 
 export const ProviderAdditionalInfoScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useAppDispatch();
+  const signupDraft = useAppSelector((state) => state.auth.signupDraft);
+  const completeMutation = useCompleteProviderMutation();
+
   const [phone, setPhone] = useState('');
   const [logoUploaded, setLogoUploaded] = useState(false);
   const [description, setDescription] = useState('');
@@ -30,7 +38,31 @@ export const ProviderAdditionalInfoScreen: React.FC<Props> = ({ navigation }) =>
       Alert.alert('Terms & Conditions', 'Please agree to the Terms & Conditions to continue.');
       return;
     }
-    navigation.navigate('SignupSuccess');
+
+    dispatch(updateSignupDraft({ phone, description }));
+
+    completeMutation.mutate(
+      {
+        organizationName: signupDraft.organizationName || 'TechVision Solutions',
+        organizationType: signupDraft.organizationType || 'Company',
+        industry: signupDraft.industry || 'Technology',
+        country: signupDraft.country || 'Algeria',
+        website: signupDraft.website,
+        phone,
+        description,
+      },
+      {
+        onSuccess: () => {
+          navigation.navigate('SignupSuccess');
+        },
+        onError: (err) => {
+          Alert.alert(
+            'Profile Error',
+            err instanceof ApiError ? err.message : 'Unable to save organization info.'
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -123,6 +155,7 @@ export const ProviderAdditionalInfoScreen: React.FC<Props> = ({ navigation }) =>
                 title="Create Account"
                 onPress={handleCreateAccount}
                 variant="primary"
+                loading={completeMutation.isPending}
                 style={{ flex: 1 }}
               />
             </View>

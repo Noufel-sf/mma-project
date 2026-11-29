@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { OptionCard } from '@/components/ui/OptionCard';
+import { useAppDispatch } from '@/store/hooks';
+import { updateSignupDraft } from '@/store/slices/authSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProviderOrgType'>;
 
@@ -25,6 +27,7 @@ const orgTypeOptions = [
 ];
 
 export const ProviderOrgTypeScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useAppDispatch();
   const [selectedOrgType, setSelectedOrgType] = useState('Company');
 
   return (
@@ -67,7 +70,10 @@ export const ProviderOrgTypeScreen: React.FC<Props> = ({ navigation }) => {
             />
             <Button
               title="next"
-              onPress={() => navigation.navigate('ProviderAdditionalInfo')}
+              onPress={() => {
+                dispatch(updateSignupDraft({ organizationType: selectedOrgType }));
+                navigation.navigate('ProviderAdditionalInfo');
+              }}
               variant="primary"
               style={{ width: 116 }}
             />

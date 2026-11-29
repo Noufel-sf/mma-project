@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,14 +16,15 @@ import { PaginationDots } from '@/components/ui/PaginationDots';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { registerSchema } from '@/utils/validation';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { loginSuccess } from '@/store/slices/authSlice';
+import { useAppSelector } from '@/store/hooks';
+import { useRegisterMutation } from '@/hooks/queries/useAuthQueries';
+import { ApiError } from '@/services/api/client';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
-  const dispatch = useAppDispatch();
   const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+  const registerMutation = useRegisterMutation();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -34,7 +36,6 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     password?: string;
     confirmPassword?: string;
   }>({});
-  const [loading, setLoading] = useState(false);
 
   const totalDots = selectedRole === 'provider' ? 6 : 7;
 
@@ -59,32 +60,32 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setErrors({});
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      dispatch(
-        loginSuccess({
-          id: 'user-new',
-          fullName,
-          email,
-          role: selectedRole,
-          memberSince: '2026',
-        })
-      );
-      navigation.navigate('SignupEmailVerify', { email });
-    }, 500);
+    registerMutation.mutate(
+      { fullName, email, password, role: selectedRole },
+      {
+        onSuccess: () => {
+          navigation.navigate('SignupEmailVerify', { email });
+        },
+        onError: (err) => {
+          const msg =
+            err instanceof ApiError
+              ? err.message
+              : 'Registration failed. Please try again.';
+          Alert.alert('Registration Error', msg);
+        },
+      }
+    );
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16, paddingHorizontal: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center px-[10px]">
+        <View className="items-center">
           <View className="w-[220px] h-[220px] items-center justify-center mb-2">
             <Image
               source={require('@/assets/images/register-illustration.png')}
@@ -96,11 +97,11 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           <Text className="text-[30px] font-bold text-black text-center mb-1">
             Create Your Account
           </Text>
-          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-5 px-4">
+          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-5 px-2">
             Join our community and start exploring new opportunities.
           </Text>
 
-          <View className="w-full px-[22px] gap-[24px]">
+          <View className="w-full gap-[24px]">
             <View className="w-full gap-[14px]">
               <TextField
                 placeholder="Full Name"
@@ -164,7 +165,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                   title="next"
                   onPress={handleRegister}
                   variant="primary"
-                  loading={loading}
+                  loading={registerMutation.isPending}
                   style={{ width: 116 }}
                 />
               </View>

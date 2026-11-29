@@ -5,32 +5,54 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { Button } from '@/components/ui/Button';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import {
+  useChallengeDetailQuery,
+  useJoinChallengeMutation,
+} from '@/hooks/queries/useChallengesQueries';
+import { ApiError } from '@/services/api/client';
 import { ArrowLeft } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChallengeDetail'>;
 
-export const ChallengeDetailScreen: React.FC<Props> = ({ navigation }) => {
-  const [joined, setJoined] = useState(false);
+export const ChallengeDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const challengeId = route?.params?.challengeId || 'ch-1';
+  const { data: challenge, isLoading } = useChallengeDetailQuery(challengeId);
+  const joinMutation = useJoinChallengeMutation(challengeId);
+  const [joinedLocal, setJoinedLocal] = useState(false);
+
+  const isJoined = challenge?.joined || joinedLocal;
 
   const handleJoin = () => {
-    setJoined(true);
-    Alert.alert(
-      'Joined Challenge',
-      'You have joined Smart Urban Mobility Optimizer. Good luck!'
-    );
+    joinMutation.mutate(undefined, {
+      onSuccess: () => {
+        setJoinedLocal(true);
+        Alert.alert(
+          'Joined Challenge',
+          `You have joined ${challenge?.title || 'this challenge'}. Good luck!`
+        );
+      },
+      onError: (err) => {
+        Alert.alert(
+          'Unable to Join',
+          err instanceof ApiError
+            ? err.message
+            : 'Please sign in to join this challenge.'
+        );
+      },
+    });
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="default" />
 
-      {/* Top Header */}
       <View className="flex-row items-center justify-between px-6 py-4 border-b border-[#F3F4F6]">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -48,7 +70,12 @@ export const ChallengeDetailScreen: React.FC<Props> = ({ navigation }) => {
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Title Card */}
+        {isLoading && !challenge ? (
+          <View className="py-10 items-center">
+            <ActivityIndicator size="small" color="#7E5DF6" />
+          </View>
+        ) : null}
+
         <View
           className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[8px]"
           style={{ elevation: 2 }}
@@ -56,7 +83,7 @@ export const ChallengeDetailScreen: React.FC<Props> = ({ navigation }) => {
           <View className="flex-row gap-[8px]">
             <View className="bg-[#EBE5F7] px-[10px] py-[4px] rounded-full">
               <Text className="text-[#7E5DF6] text-[12px] font-semibold">
-                AI & Data
+                {challenge?.category || 'AI & Data'}
               </Text>
             </View>
             <View
@@ -64,20 +91,19 @@ export const ChallengeDetailScreen: React.FC<Props> = ({ navigation }) => {
               style={{ backgroundColor: 'rgba(22, 163, 74, 0.14)' }}
             >
               <Text className="text-[#16A34A] text-[12px] font-semibold">
-                Published
+                {challenge?.status || 'Published'}
               </Text>
             </View>
           </View>
 
           <Text className="text-[22px] font-bold text-black">
-            Smart Urban Mobility Optimizer
+            {challenge?.title || 'Smart Urban Mobility Optimizer'}
           </Text>
           <Text className="text-[14px] font-medium text-[#5A6270]">
-            Hosted by TechVision Algeria · Teams of 1–4 members
+            Hosted by {challenge?.providerName || 'TechVision Algeria'} · {challenge?.teamSizeLabel || 'Teams of 1–4 members'}
           </Text>
         </View>
 
-        {/* Problem Statement Card */}
         <View
           className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[8px]"
           style={{ elevation: 2 }}
@@ -86,54 +112,64 @@ export const ChallengeDetailScreen: React.FC<Props> = ({ navigation }) => {
             Problem Statement
           </Text>
           <Text className="text-[14px] text-[#5A6270] leading-[20px]">
-            Design an algorithmic routing engine that predicts urban bus congestion in Algiers and reduces commuter wait times by 20%.
+            {challenge?.description ||
+              'Design an algorithmic routing engine that predicts urban bus congestion in Algiers and reduces commuter wait times by 20%.'}
           </Text>
 
           <Text className="text-[16px] font-bold text-black mt-2">
             {'Requirements & Deliverables'}
           </Text>
           <View className="gap-[3px]">
-            <Text className="text-[14px] text-[#5A6270]">
-              • Source code repository + API documentation
-            </Text>
-            <Text className="text-[14px] text-[#5A6270]">
-              • Evaluation notebook with benchmark metrics
-            </Text>
-            <Text className="text-[14px] text-[#5A6270]">
-              • 5-slide architecture deck (PDF)
-            </Text>
+            {(
+              challenge?.requirements ?? [
+                'Source code repository + API documentation',
+                'Evaluation notebook with benchmark metrics',
+                '5-slide architecture deck (PDF)',
+              ]
+            ).map((req, idx) => (
+              <Text key={idx} className="text-[14px] text-[#5A6270]">
+                • {req}
+              </Text>
+            ))}
           </View>
         </View>
 
-        {/* Key Details Card */}
         <View
           className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[10px]"
           style={{ elevation: 2 }}
         >
           <View className="flex-row items-center justify-between">
             <Text className="text-[14px] font-semibold text-black">Submission Deadline</Text>
-            <Text className="text-[13px] text-[#7E5DF6]">Dec 18, 2026 · 23:59</Text>
+            <Text className="text-[13px] text-[#7E5DF6]">
+              {challenge?.deadline || 'Dec 18, 2026 · 23:59'}
+            </Text>
           </View>
           <View className="flex-row items-center justify-between">
             <Text className="text-[14px] font-semibold text-black">Grand Prize</Text>
-            <Text className="text-[13px] text-[#7E5DF6]">250,000 DZD + Paid Internship</Text>
+            <Text className="text-[13px] text-[#7E5DF6]">
+              {challenge?.reward || '250,000 DZD + Paid Internship'}
+            </Text>
           </View>
           <View className="flex-row items-center justify-between">
             <Text className="text-[14px] font-semibold text-black">{'Brief & Dataset'}</Text>
-            <Text className="text-[13px] text-[#7E5DF6]">mobility_brief_v2.pdf (4.2 MB)</Text>
+            <Text className="text-[13px] text-[#7E5DF6]">
+              {challenge?.briefFile || 'mobility_brief_v2.pdf (4.2 MB)'}
+            </Text>
           </View>
           <View className="flex-row items-center justify-between">
             <Text className="text-[14px] font-semibold text-black">Participation Rules</Text>
-            <Text className="text-[13px] text-[#7E5DF6]">Open to verified Seekers · Max 4/team</Text>
+            <Text className="text-[13px] text-[#7E5DF6]">
+              {challenge?.rules || 'Open to verified Seekers · Max 4/team'}
+            </Text>
           </View>
         </View>
 
-        {/* Action Buttons */}
         <View className="gap-[14px] mt-1">
           <Button
-            title={joined ? 'Joined ✓' : 'Join This Challenge'}
+            title={isJoined ? 'Joined ✓' : 'Join This Challenge'}
             onPress={handleJoin}
-            disabled={joined}
+            loading={joinMutation.isPending}
+            disabled={isJoined}
             variant="primary"
             fullWidth
             size="lg"

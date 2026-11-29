@@ -5,38 +5,60 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { Logo } from '@/components/ui/Logo';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { useAppSelector } from '@/store/hooks';
+import { useAppDispatch } from '@/store/hooks';
+import { loginSuccess, setHydrated } from '@/store/slices/authSlice';
+import { tokenStorage } from '@/services/storage/tokenStorage';
+import { profileService } from '@/services/api/profileService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 export const SplashScreen: React.FC<Props> = ({ navigation }) => {
-  const [progress, setProgress] = useState(0.1);
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const [progress, setProgress] = useState(0.2);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 1) {
-          clearInterval(interval);
-          return 1;
-        }
-        return prev + 0.3;
-      });
-    }, 400);
+    let mounted = true;
 
-    const timer = setTimeout(() => {
-      if (isAuthenticated) {
-        navigation.replace('Main', { screen: 'Feed' });
-      } else {
-        navigation.replace('Welcome');
+    const interval = setInterval(() => {
+      setProgress((prev) => (prev >= 0.9 ? 0.9 : prev + 0.25));
+    }, 300);
+
+    async function bootstrapSession() {
+      let authenticated = false;
+      try {
+        const token = await tokenStorage.getAccessToken();
+        if (token) {
+          const user = await profileService.getMe();
+          if (mounted) {
+            dispatch(loginSuccess(user));
+            authenticated = true;
+          }
+        }
+      } catch {
+        await tokenStorage.clearTokens();
+      } finally {
+        if (mounted) {
+          dispatch(setHydrated(true));
+          setProgress(1);
+          setTimeout(() => {
+            if (!mounted) return;
+            if (authenticated) {
+              navigation.replace('Main', { screen: 'Feed' });
+            } else {
+              navigation.replace('Welcome');
+            }
+          }, 400);
+        }
       }
-    }, 1800);
+    }
+
+    bootstrapSession();
 
     return () => {
+      mounted = false;
       clearInterval(interval);
-      clearTimeout(timer);
     };
-  }, [navigation, isAuthenticated]);
+  }, [dispatch, navigation]);
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
