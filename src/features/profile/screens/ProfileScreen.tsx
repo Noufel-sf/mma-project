@@ -29,20 +29,24 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+  const isProvider = selectedRole === 'provider';
+
   const [activeTab, setActiveTab] = useState<'personal' | 'professional' | 'settings'>('personal');
   const [twoFactor, setTwoFactor] = useState(true);
-  const [challengeAlerts, setChallengeAlerts] = useState(true);
-  const [teamInvites, setTeamInvites] = useState(true);
+  const [toggleA, setToggleA] = useState(true);
+  const [toggleB, setToggleB] = useState(true);
 
-  const fullName = user?.fullName || 'Amina Benali';
-  const initials = fullName
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-  const email = user?.email || 'amina.benali@point43.dz';
-  const roleLabel = selectedRole === 'provider' ? 'Challenge Provider' : 'Solution Seeker';
+  const fullName = user?.fullName || (isProvider ? 'TechVision Solutions' : 'Amina Benali');
+  const initials = isProvider
+    ? 'TV'
+    : fullName
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+  const email = user?.email || (isProvider ? 'contact@techvision.dz' : 'amina.benali@point43.dz');
+  const roleLabel = isProvider ? 'Challenge Provider' : 'Solution Seeker';
 
   const handleLogout = () => {
     Alert.alert('Log Out', 'Are you sure you want to log out?', [
@@ -102,49 +106,62 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                 <Text className="text-[16.5px] font-bold text-[#111827]">
                   {fullName}
                 </Text>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => navigation.navigate('EditProfile')}
-                  className="bg-[#F4F0FF] border border-[#DDD6FE] px-[10px] py-[4px] rounded-full"
-                >
-                  <Text className="text-[11px] font-semibold text-[#5E38F4]">
-                    Edit Profile
-                  </Text>
-                </TouchableOpacity>
+                {!isProvider && (
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => navigation.navigate('EditProfile')}
+                    className="bg-[#F4F0FF] border border-[#DDD6FE] px-[10px] py-[4px] rounded-full"
+                  >
+                    <Text className="text-[11px] font-semibold text-[#5E38F4]">
+                      Edit Profile
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
               <Text className="text-[12px] text-[#6B7280]">
-                {user?.professionalTitle || 'Senior Product Designer'} · Algiers, DZ
+                {isProvider
+                  ? 'Technology Company · Algiers, Algeria'
+                  : `${user?.professionalTitle || 'Senior Product Designer'} · Algiers, DZ`}
               </Text>
 
               <View className="flex-row items-center gap-[8px] mt-0.5">
-                <View className="bg-[#EBE5F7] px-[12px] py-[4px] rounded-full">
-                  <Text className="text-[#7E5DF6] text-[12px] font-semibold">
+                <View
+                  className="px-[12px] py-[4px] rounded-full"
+                  style={{
+                    backgroundColor: isProvider ? 'rgba(181, 203, 252, 0.4)' : '#EBE5F7',
+                  }}
+                >
+                  <Text
+                    className="text-[12px] font-semibold"
+                    style={{ color: isProvider ? '#000000' : '#7E5DF6' }}
+                  >
                     {roleLabel}
                   </Text>
                 </View>
-                <Text className="text-[11.5px] font-medium text-[#059669]">
-                  Verified · 92 pts
+                <Text className="text-[11.5px] font-medium text-[#15803D]">
+                  {isProvider ? 'Verified · Since 2026' : 'Verified · 92 pts'}
                 </Text>
               </View>
             </View>
           </View>
 
-          {/* Profile Completion */}
-          <View className="bg-[#FAF8FF] rounded-[10px] px-[12px] py-[7px] flex-row items-center justify-between">
-            <Text className="text-[11.5px] font-semibold text-[#5E38F4]">
-              Profile Completion · 85%
-            </Text>
-            <View className="w-[110px] h-[6px] bg-[#E5E7EB] rounded-full overflow-hidden">
-              <View className="h-full bg-[#7E5DF6] rounded-full" style={{ width: 94 }} />
+          {!isProvider && (
+            <View className="bg-[#FAF8FF] rounded-[10px] px-[12px] py-[7px] flex-row items-center justify-between">
+              <Text className="text-[11.5px] font-semibold text-[#5E38F4]">
+                Profile Completion · 85%
+              </Text>
+              <View className="w-[110px] h-[6px] bg-[#E5E7EB] rounded-full overflow-hidden">
+                <View className="h-full bg-[#7E5DF6] rounded-full" style={{ width: 94 }} />
+              </View>
             </View>
-          </View>
+          )}
         </View>
 
         {/* Pill Tabs */}
         <View className="bg-[#F3F4F6] flex-row gap-[4px] h-[44px] p-[4px] rounded-full">
           {([
-            { id: 'personal', label: 'Personal Info' },
+            { id: 'personal', label: isProvider ? 'Organization Info' : 'Personal Info' },
             { id: 'professional', label: 'Professional' },
             { id: 'settings', label: 'Settings' },
           ] as const).map((tab) => {
@@ -159,7 +176,8 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                 }`}
               >
                 <Text
-                  className={`text-[12px] font-semibold ${
+                  numberOfLines={1}
+                  className={`text-[11.5px] font-semibold ${
                     isSelected ? 'text-white' : 'text-[#374151]'
                   }`}
                 >
@@ -170,7 +188,8 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           })}
         </View>
 
-        {activeTab === 'personal' && (
+        {/* TAB 1: Personal Info / Organization Info */}
+        {activeTab === 'personal' && !isProvider && (
           <>
             <View className="bg-white border border-[#EAECEF] rounded-[18px] px-[16px] py-[14px] gap-[10px]">
               <Text className="text-[14.5px] font-bold text-[#111827]">
@@ -222,7 +241,62 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           </>
         )}
 
-        {activeTab === 'professional' && (
+        {activeTab === 'personal' && isProvider && (
+          <>
+            <View className="bg-white border border-[#E1E3E4] rounded-[20px] p-[18px] gap-[12px]">
+              <Text className="text-[15px] font-bold text-[#0F172A]">
+                {'Organization & Representative'}
+              </Text>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Representative</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">Karim Mansouri</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Organization Name</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">{fullName}</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Organization Type</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">Technology Company</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">{'Country & City'}</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">Algiers, Algeria</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Website</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">https://techvision.dz</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Business Email</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">{email}</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Phone Number</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">+213 550 42 18 90</Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => Alert.alert('Report & Complaint', 'Send report or dispute to Administration')}
+              className="bg-white border border-[#EAECEF] rounded-[16px] px-[16px] py-[12px] flex-row items-center justify-between"
+            >
+              <View className="flex-1 pr-2">
+                <Text className="text-[14px] font-bold text-[#111827]">{'Report & Complaint'}</Text>
+                <Text className="text-[11.5px] text-[#6B7280]">
+                  Send report or dispute to Administration
+                </Text>
+              </View>
+              <View className="bg-[#F4F0FF] px-[11px] py-[5px] rounded-full">
+                <Text className="text-[11.5px] font-semibold text-[#5E38F4]">Open ›</Text>
+              </View>
+            </TouchableOpacity>
+          </>
+        )}
+
+        {/* TAB 2: Professional */}
+        {activeTab === 'professional' && !isProvider && (
           <>
             <View className="bg-white border border-[#EAECEF] rounded-[18px] px-[16px] py-[14px] gap-[9px]">
               <Text className="text-[14.5px] font-bold text-[#111827]">
@@ -272,6 +346,44 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           </>
         )}
 
+        {activeTab === 'professional' && isProvider && (
+          <>
+            <View className="bg-white border border-[#E1E3E4] rounded-[20px] p-[18px] gap-[12px]">
+              <Text className="text-[15px] font-bold text-[#0F172A]">
+                Organization Profile
+              </Text>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Industry Focus</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">
+                  {'AI, IoT & Smart Mobility'}
+                </Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Challenges Hosted</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">5 Published · 2 Drafts</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Total Prizes Awarded</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">1,250,000 DZD</Text>
+              </View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[13px] font-medium text-[#5A6270]">Talent Reached</Text>
+                <Text className="text-[13px] font-semibold text-[#0F172A]">142 Participants</Text>
+              </View>
+            </View>
+
+            <View className="bg-white border border-[#E1E3E4] rounded-[20px] p-[18px] gap-[8px]">
+              <Text className="text-[15px] font-bold text-[#0F172A]">
+                About Organization
+              </Text>
+              <Text className="text-[13px] text-[#5A6270] leading-[21px]">
+                TechVision Solutions partners with Algerian engineers, researchers, and startups to solve real-world urban mobility, industrial IoT, and FinTech challenges.
+              </Text>
+            </View>
+          </>
+        )}
+
+        {/* TAB 3: Settings */}
         {activeTab === 'settings' && (
           <>
             <View className="bg-white border border-[#EAECEF] rounded-[18px] px-[16px] py-[14px] gap-[10px]">
@@ -307,19 +419,23 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                 {'Notifications & Preferences'}
               </Text>
               <View className="flex-row items-center justify-between">
-                <Text className="text-[12.5px] font-medium text-[#6B7280]">Challenge Alerts</Text>
+                <Text className="text-[12.5px] font-medium text-[#6B7280]">
+                  {isProvider ? 'Email Alerts' : 'Challenge Alerts'}
+                </Text>
                 <Switch
-                  value={challengeAlerts}
-                  onValueChange={setChallengeAlerts}
+                  value={toggleA}
+                  onValueChange={setToggleA}
                   trackColor={{ false: '#D1D5DB', true: '#10B981' }}
                   thumbColor="#FFFFFF"
                 />
               </View>
               <View className="flex-row items-center justify-between">
-                <Text className="text-[12.5px] font-medium text-[#6B7280]">Team Invitations</Text>
+                <Text className="text-[12.5px] font-medium text-[#6B7280]">
+                  {isProvider ? 'Push Notifications' : 'Team Invitations'}
+                </Text>
                 <Switch
-                  value={teamInvites}
-                  onValueChange={setTeamInvites}
+                  value={toggleB}
+                  onValueChange={setToggleB}
                   trackColor={{ false: '#D1D5DB', true: '#10B981' }}
                   thumbColor="#FFFFFF"
                 />

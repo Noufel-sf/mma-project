@@ -28,5 +28,7 @@ export type RootStackParamList = {
   Main: NavigatorScreenParams<MainTabParamList>;
   HowItWorks: undefined;
   EditProfile: undefined;
+  AccessDenied: undefined;
+  NotFound: undefined;
   ChallengeDetail: { challengeId: string };
 };

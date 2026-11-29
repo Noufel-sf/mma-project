@@ -20,6 +20,8 @@ import { OtpVerificationScreen } from '@/features/auth/screens/OtpVerificationSc
 import { ResetPasswordScreen } from '@/features/auth/screens/ResetPasswordScreen';
 import { ChallengeDetailScreen } from '@/features/challenges/screens/ChallengeDetailScreen';
 import { HowItWorksScreen } from '@/features/challenges/screens/HowItWorksScreen';
+import { AccessDeniedScreen } from '@/features/challenges/screens/AccessDeniedScreen';
+import { NotFoundScreen } from '@/features/challenges/screens/NotFoundScreen';
 import { EditProfileScreen } from '@/features/profile/screens/EditProfileScreen';
 import { MainTabNavigator } from '@/navigation/MainTabNavigator';
 
@@ -60,6 +62,8 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen name="Main" component={MainTabNavigator} />
       <Stack.Screen name="HowItWorks" component={HowItWorksScreen} />
       <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+      <Stack.Screen name="AccessDenied" component={AccessDeniedScreen} />
+      <Stack.Screen name="NotFound" component={NotFoundScreen} />
       <Stack.Screen
         name="ChallengeDetail"
         component={ChallengeDetailScreen}
