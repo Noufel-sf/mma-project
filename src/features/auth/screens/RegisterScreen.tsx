@@ -12,21 +12,31 @@ import { RootStackParamList } from '@/navigation/types';
 import { TextField } from '@/components/ui/TextField';
 import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
+import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { FigmaIcon } from '@/components/ui/FigmaIcon';
 import { registerSchema } from '@/utils/validation';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { loginSuccess } from '@/store/slices/authSlice';
-import { User as UserIcon, Mail, Lock } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
 export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
   const dispatch = useAppDispatch();
+  const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{
+    fullName?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+  }>({});
   const [loading, setLoading] = useState(false);
+
+  const totalDots = selectedRole === 'provider' ? 6 : 7;
 
   const handleRegister = () => {
     const result = registerSchema.safeParse({
@@ -39,8 +49,10 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach((err) => {
-        const fieldName = err.path[0] as string;
-        fieldErrors[fieldName] = err.message;
+        const key = String(err.path[0]);
+        if (!fieldErrors[key]) {
+          fieldErrors[key] = err.message;
+        }
       });
       setErrors(fieldErrors);
       return;
@@ -56,25 +68,24 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           id: 'user-new',
           fullName,
           email,
-          role: 'seeker',
-          professionalTitle: 'Solution Seeker',
-          location: 'Algeria',
+          role: selectedRole,
           memberSince: '2026',
         })
       );
-      navigation.navigate('CompleteProfile');
-    }, 800);
+      navigation.navigate('SignupEmailVerify', { email });
+    }, 500);
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
-        className="px-6 py-4"
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View className="items-center">
-          <View className="w-52 h-44 items-center justify-center my-2">
+        <View className="items-center px-[10px]">
+          <View className="w-[220px] h-[220px] items-center justify-center mb-2">
             <Image
               source={require('@/assets/images/register-illustration.png')}
               className="w-full h-full"
@@ -82,118 +93,97 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          <Text className="text-[26px] font-bold text-black text-center mb-1">
+          <Text className="text-[30px] font-bold text-black text-center mb-1">
             Create Your Account
           </Text>
-          <Text className="text-[14px] text-[#6B7280] text-center mb-5 px-4">
+          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-5 px-4">
             Join our community and start exploring new opportunities.
           </Text>
 
-          <View className="w-full gap-3.5">
-            <TextField
-              placeholder="Full Name"
-              value={fullName}
-              onChangeText={(text) => {
-                setFullName(text);
-                if (errors.fullName) {
-                  setErrors((prev) => {
-                    const copy = { ...prev };
-                    delete copy.fullName;
-                    return copy;
-                  });
-                }
-              }}
-              error={errors.fullName}
-              rightIcon={<UserIcon size={20} color="#9CA3AF" />}
-            />
+          <View className="w-full px-[22px] gap-[24px]">
+            <View className="w-full gap-[14px]">
+              <TextField
+                placeholder="Full Name"
+                value={fullName}
+                onChangeText={(text) => {
+                  setFullName(text);
+                  if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+                }}
+                error={errors.fullName}
+                rightIcon={<FigmaIcon name="profile" />}
+              />
 
-            <TextField
-              placeholder="Email Address"
-              value={email}
-              onChangeText={(text) => {
-                setEmail(text);
-                if (errors.email) {
-                  setErrors((prev) => {
-                    const copy = { ...prev };
-                    delete copy.email;
-                    return copy;
-                  });
-                }
-              }}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              error={errors.email}
-              rightIcon={<Mail size={20} color="#9CA3AF" />}
-            />
+              <TextField
+                placeholder="Email Address"
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                }}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                error={errors.email}
+                rightIcon={<FigmaIcon name="message" />}
+              />
 
-            <TextField
-              placeholder="Password"
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                if (errors.password) {
-                  setErrors((prev) => {
-                    const copy = { ...prev };
-                    delete copy.password;
-                    return copy;
-                  });
-                }
-              }}
-              secureTextEntry
-              error={errors.password}
-              rightIcon={<Lock size={20} color="#9CA3AF" />}
-            />
+              <TextField
+                placeholder="Password"
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                secureTextEntry
+                error={errors.password}
+                rightIcon={<FigmaIcon name="lock" />}
+              />
 
-            <TextField
-              placeholder="Confirm Password"
-              value={confirmPassword}
-              onChangeText={(text) => {
-                setConfirmPassword(text);
-                if (errors.confirmPassword) {
-                  setErrors((prev) => {
-                    const copy = { ...prev };
-                    delete copy.confirmPassword;
-                    return copy;
-                  });
-                }
-              }}
-              secureTextEntry
-              error={errors.confirmPassword}
-              rightIcon={<Lock size={20} color="#9CA3AF" />}
-            />
-          </View>
-        </View>
+              <TextField
+                placeholder="Confirm Password"
+                value={confirmPassword}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  if (errors.confirmPassword)
+                    setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                }}
+                secureTextEntry
+                error={errors.confirmPassword}
+                rightIcon={<FigmaIcon name="lock" />}
+              />
+            </View>
 
-        <View className="items-center gap-4 mt-6 mb-2">
-          <View className="flex-row items-center justify-center gap-4 w-full">
-            <Button
-              title="return"
-              onPress={() => navigation.goBack()}
-              variant="outline"
-              style={{ width: 130 }}
-            />
-            <Button
-              title="next"
-              onPress={handleRegister}
-              variant="primary"
-              loading={loading}
-              style={{ width: 130 }}
-            />
+            <View className="items-center gap-[10px]">
+              <View className="flex-row items-center justify-center gap-[20px]">
+                <Button
+                  title="return"
+                  onPress={() => navigation.goBack()}
+                  variant="outline"
+                  style={{ width: 126 }}
+                />
+                <Button
+                  title="next"
+                  onPress={handleRegister}
+                  variant="primary"
+                  loading={loading}
+                  style={{ width: 116 }}
+                />
+              </View>
+
+              <View className="flex-row items-center justify-center gap-[4px]">
+                <Text className="text-[14px] text-[#9CA3AF]">
+                  Already have an account?
+                </Text>
+                <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+                  <Text className="text-[14px] text-[#7E5DF6]">
+                    Log In
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
 
-          <View className="flex-row items-center justify-center">
-            <Text className="text-[14px] text-[#9CA3AF]">
-              Already have an account?{' '}
-            </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-              <Text className="text-[14px] font-semibold text-[#7E5DF6]">
-                Log In
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View className="my-1">
-            <PaginationDots total={7} activeIndex={0} />
+          <View className="mt-5">
+            <PaginationDots total={totalDots} activeIndex={0} />
           </View>
         </View>
       </ScrollView>

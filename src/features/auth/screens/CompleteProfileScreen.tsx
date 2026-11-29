@@ -12,24 +12,32 @@ import { RootStackParamList } from '@/navigation/types';
 import { TextField } from '@/components/ui/TextField';
 import { Button } from '@/components/ui/Button';
 import { PaginationDots } from '@/components/ui/PaginationDots';
-import { Camera, Globe, Briefcase } from 'lucide-react-native';
+import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { FigmaIcon } from '@/components/ui/FigmaIcon';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CompleteProfile'>;
 
 export const CompleteProfileScreen: React.FC<Props> = ({ navigation }) => {
-  const [country, setCountry] = useState('Algeria');
-  const [headline, setHeadline] = useState('');
+  const [country, setCountry] = useState('');
+  const [city, setCity] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bio, setBio] = useState('');
   const [photoAdded, setPhotoAdded] = useState(false);
+
+  const handleNext = () => {
+    navigation.navigate('BackgroundIntro');
+  };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
-        className="px-6 py-4"
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 16 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <View className="items-center">
-          <View className="w-52 h-44 items-center justify-center my-2">
+        <View className="items-center px-[10px]">
+          <View className="w-[220px] h-[220px] items-center justify-center mb-2">
             <Image
               source={require('@/assets/images/complete-profile-illustration.png')}
               className="w-full h-full"
@@ -37,65 +45,84 @@ export const CompleteProfileScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          <Text className="text-[26px] font-bold text-black text-center mb-1">
+          <Text className="text-[30px] font-bold text-black text-center mb-1">
             Complete Your Profile
           </Text>
-          <Text className="text-[14px] text-[#6B7280] text-center mb-5 px-4 leading-[20px]">
+          <Text className="text-[16px] font-medium text-[#6B7280] text-center mb-5 px-4">
             Tell us a little about yourself to personalize your experience.
           </Text>
 
-          <View className="w-full gap-4">
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setPhotoAdded(!photoAdded)}
-              className="w-full h-[60px] bg-white border border-[#E1E3E4] rounded-[24px] px-5 flex-row items-center justify-between"
-              style={{ elevation: 1 }}
-            >
-              <Text className={`text-[15px] font-medium ${photoAdded ? 'text-[#1F2937]' : 'text-[#9CA3AF]'}`}>
-                {photoAdded ? 'Profile Photo Selected ✓' : 'Profile Photo'}
-              </Text>
-              <View
-                className="w-8 h-8 rounded-full items-center justify-center"
-                style={{ backgroundColor: 'rgba(126, 93, 246, 0.1)' }}
+          <View className="w-full px-[22px] gap-[24px]">
+            <View className="w-full gap-[14px]">
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setPhotoAdded(!photoAdded)}
+                className="w-full h-[60px] bg-white rounded-[24px] px-[22px] flex-row items-center justify-between"
+                style={{
+                  borderWidth: 0.876,
+                  borderColor: '#E1E3E4',
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 7 },
+                  shadowOpacity: 0.04,
+                  shadowRadius: 13,
+                  elevation: 2,
+                }}
               >
-                <Camera size={18} color="#7E5DF6" />
-              </View>
-            </TouchableOpacity>
+                <Text className={`text-[14px] font-semibold ${photoAdded ? 'text-[#0F172A]' : 'text-[#9CA3AF]'}`}>
+                  {photoAdded ? 'Profile Photo Selected ✓' : 'photo profile'}
+                </Text>
+                <FigmaIcon name="image" color={photoAdded ? '#7E5DF6' : '#9CA3AF'} />
+              </TouchableOpacity>
 
-            <TextField
-              placeholder="Country"
-              value={country}
-              onChangeText={setCountry}
-              rightIcon={<Globe size={20} color="#9CA3AF" />}
-            />
+              <TextField
+                placeholder="Country"
+                value={country}
+                onChangeText={setCountry}
+                rightIcon={<FigmaIcon name="location" />}
+              />
 
-            <TextField
-              placeholder="Headline / Field of Study"
-              value={headline}
-              onChangeText={setHeadline}
-              rightIcon={<Briefcase size={20} color="#9CA3AF" />}
-            />
+              <TextField
+                placeholder="City"
+                value={city}
+                onChangeText={setCity}
+                rightIcon={<FigmaIcon name="location" />}
+              />
+
+              <TextField
+                placeholder="Phone Number"
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                rightIcon={<FigmaIcon name="call" />}
+              />
+
+              <TextField
+                placeholder="Bio"
+                value={bio}
+                onChangeText={setBio}
+                tall
+                rightIcon={<FigmaIcon name="document" />}
+              />
+            </View>
+
+            <View className="flex-row items-center justify-center gap-[20px]">
+              <Button
+                title="return"
+                onPress={() => navigation.goBack()}
+                variant="outline"
+                style={{ width: 126 }}
+              />
+              <Button
+                title="next"
+                onPress={handleNext}
+                variant="primary"
+                style={{ width: 116 }}
+              />
+            </View>
           </View>
-        </View>
 
-        <View className="items-center gap-4 mt-6 mb-2">
-          <View className="flex-row items-center justify-center gap-4 w-full">
-            <Button
-              title="return"
-              onPress={() => navigation.goBack()}
-              variant="outline"
-              style={{ width: 130 }}
-            />
-            <Button
-              title="next"
-              onPress={() => navigation.navigate('ProfessionalBackground')}
-              variant="primary"
-              style={{ width: 130 }}
-            />
-          </View>
-
-          <View className="my-1">
-            <PaginationDots total={7} activeIndex={1} />
+          <View className="mt-5">
+            <PaginationDots total={7} activeIndex={2} />
           </View>
         </View>
       </ScrollView>

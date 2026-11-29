@@ -14,8 +14,15 @@ export type RootStackParamList = {
   AccountType: undefined;
   Login: undefined;
   Register: undefined;
+  SignupEmailVerify: { email: string };
   CompleteProfile: undefined;
+  BackgroundIntro: undefined;
+  StatusField: undefined;
   ProfessionalBackground: undefined;
+  ProviderOrgInfo: undefined;
+  ProviderOrgType: undefined;
+  ProviderAdditionalInfo: undefined;
+  SignupSuccess: undefined;
   ForgotPassword: undefined;
   OtpVerification: { email: string };
   ResetPassword: { email?: string };
