@@ -1,180 +1,231 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  FlatList,
+  ScrollView,
   TouchableOpacity,
   TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import {
-  setSelectedCategory,
-  setSearchQuery,
-  Challenge,
-} from '@/store/slices/challengesSlice';
-import { Search, Trophy, Clock, Users, ArrowRight } from 'lucide-react-native';
+import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { Search, SlidersHorizontal } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Main'>;
 
-const categories = ['All', 'AI & IoT', 'Healthcare', 'Education'];
+const filterTabs = ['All (24)', 'Engineering', 'UI/UX', 'AI'] as const;
+
+const openChallenges = [
+  {
+    id: 'ch-1',
+    category: 'AI & Data',
+    status: 'Published',
+    title: 'Smart Urban Mobility Optimizer',
+    meta: 'by TechVision Algeria · Deadline Dec 18, 2026',
+    reward: '250,000 DZD + Internship',
+    cta: 'View Details',
+  },
+  {
+    id: 'ch-2',
+    category: 'UI/UX',
+    status: 'Published',
+    title: 'Accessible Telehealth Triage Flow',
+    meta: 'by MedLink DZ · Deadline Dec 29, 2026',
+    reward: '180,000 DZD + Certificate',
+    cta: 'View Details',
+  },
+  {
+    id: 'ch-3',
+    category: 'CleanTech',
+    status: 'Closed',
+    title: 'Solar Microgrid Load Predictor',
+    meta: 'by TechVision Algeria · Deadline Nov 10, 2026',
+    reward: '300,000 DZD',
+    cta: 'View Archive',
+  },
+];
 
 export const ChallengesFeedScreen: React.FC<Props> = ({ navigation }) => {
-  const dispatch = useAppDispatch();
-  const { challenges, selectedCategory, searchQuery } = useAppSelector(
-    (state) => state.challenges
-  );
-  const selectedRole = useAppSelector((state) => state.auth.selectedRole);
+  const [selectedFilter, setSelectedFilter] = useState<string>('All (24)');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
 
-  const filtered = challenges.filter((c) => {
-    const matchesCat =
-      selectedCategory === 'All' || c.category === selectedCategory;
+  const filtered = openChallenges.filter((c) => {
     const matchesSearch =
       c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
+      c.category.toLowerCase().includes(searchQuery.toLowerCase());
+    if (selectedFilter === 'All (24)') return matchesSearch;
+    if (selectedFilter === 'AI') return matchesSearch && c.category.includes('AI');
+    return matchesSearch && c.category === selectedFilter;
   });
 
-  const renderChallengeCard = ({ item }: { item: Challenge }) => (
-    <TouchableOpacity
-      activeOpacity={0.88}
-      onPress={() =>
-        navigation.navigate('ChallengeDetail', { challengeId: item.id })
-      }
-      className="bg-white rounded-[24px] p-5 mb-4 border border-[#E8EFF3]"
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 10,
-        elevation: 3,
-      }}
-    >
-      <View className="flex-row items-center justify-between mb-3">
-        <View className="bg-[rgba(126,93,246,0.12)] px-3 py-1 rounded-full">
-          <Text className="text-[#7E5DF6] text-xs font-semibold">
-            {item.category}
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <BackgroundGlow variant="default" />
+
+      {/* Top Header */}
+      <View className="px-6 py-4 items-center border-b border-[#F3F4F6]">
+        <Text className="text-[18px] font-semibold text-black">
+          Challenge Listing
+        </Text>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 18, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="gap-[6px]">
+          <Text className="text-[26px] font-bold text-black">
+            Open Challenges
+          </Text>
+          <Text className="text-[14px] text-[#5A6270]">
+            Browse active challenges before signing in.
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-1">
-          <Trophy size={16} color="#7E5DF6" />
-          <Text className="text-[16px] font-bold text-black">{item.reward}</Text>
-        </View>
-      </View>
-
-      <Text className="text-[18px] font-bold text-[#111827] mb-2 leading-6">
-        {item.title}
-      </Text>
-
-      <Text
-        numberOfLines={2}
-        className="text-[14px] text-[#6B7280] mb-4 leading-5"
-      >
-        {item.description}
-      </Text>
-
-      <View className="flex-row flex-wrap gap-1.5 mb-4">
-        {item.tags.map((tag, idx) => (
-          <View
-            key={idx}
-            className="bg-[#F3F4F6] px-2.5 py-0.5 rounded-full"
-          >
-            <Text className="text-[11px] font-medium text-[#4B5563]">
-              #{tag}
-            </Text>
+        {/* Search Bar */}
+        <View
+          className="bg-white rounded-[24px] px-[18px] flex-row items-center justify-between"
+          style={{
+            height: 54,
+            borderWidth: 1,
+            borderColor: '#E1E3E4',
+            elevation: 2,
+          }}
+        >
+          <View className="flex-row items-center gap-[10px] flex-1">
+            <Search size={18} color="#9CA3AF" />
+            <TextInput
+              placeholder="Search challenges, skills, teams..."
+              placeholderTextColor="#9CA3AF"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              className="flex-1 text-[14px] font-semibold text-black py-0"
+            />
           </View>
-        ))}
-      </View>
-
-      <View className="flex-row items-center justify-between pt-3 border-t border-[#F3F4F6]">
-        <View className="flex-row items-center gap-4">
-          <View className="flex-row items-center gap-1">
-            <Users size={14} color="#9CA3AF" />
-            <Text className="text-xs text-[#6B7280]">
-              {item.participantsCount} participants
-            </Text>
-          </View>
-
-          <View className="flex-row items-center gap-1">
-            <Clock size={14} color="#9CA3AF" />
-            <Text className="text-xs text-[#6B7280]">
-              {item.daysLeft}d left
-            </Text>
-          </View>
+          <SlidersHorizontal size={18} color="#9CA3AF" />
         </View>
 
-        <ArrowRight size={18} color="#7E5DF6" />
-      </View>
-    </TouchableOpacity>
-  );
-
-  return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#F9FAFB' }}>
-      <View className="px-6 pt-3 pb-2 bg-white border-b border-[#F3F4F6]">
-        <View className="flex-row items-center justify-between mb-3">
-          <View>
-            <Text className="text-xs font-semibold text-[#7E5DF6] uppercase tracking-wider">
-              {selectedRole === 'provider' ? 'Challenge Provider' : 'Solution Seeker'}
-            </Text>
-            <Text className="text-2xl font-bold text-[#111827]">
-              Explore Challenges
-            </Text>
-          </View>
-        </View>
-
-        <View className="h-12 bg-[#F3F4F6] rounded-2xl px-4 flex-row items-center mb-3">
-          <Search size={18} color="#9CA3AF" />
-          <TextInput
-            placeholder="Search challenges, keywords..."
-            placeholderTextColor="#9CA3AF"
-            value={searchQuery}
-            onChangeText={(text) => dispatch(setSearchQuery(text))}
-            className="flex-1 ml-2.5 text-sm text-[#111827]"
-          />
-        </View>
-
-        <View className="flex-row gap-2 pb-2">
-          {categories.map((cat) => {
-            const isSelected = selectedCategory === cat;
+        {/* Filter Pills */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {filterTabs.map((tab) => {
+            const isSelected = selectedFilter === tab;
             return (
               <TouchableOpacity
-                key={cat}
+                key={tab}
                 activeOpacity={0.8}
-                onPress={() => dispatch(setSelectedCategory(cat))}
-                className={`px-4 py-1.5 rounded-full ${
-                  isSelected ? 'bg-[#7E5DF6]' : 'bg-[#F3F4F6]'
+                onPress={() => setSelectedFilter(tab)}
+                className={`px-[14px] py-[6px] rounded-full ${
+                  isSelected ? 'bg-[#7E5DF6]' : 'bg-white border border-[#E8EFF3]'
                 }`}
               >
-                <Text
-                  className={`text-xs font-semibold ${
-                    isSelected ? 'text-white' : 'text-[#6B7280]'
-                  }`}
-                >
-                  {cat}
+                <Text className={`text-[13px] ${isSelected ? 'text-white' : 'text-black'}`}>
+                  {tab}
                 </Text>
               </TouchableOpacity>
             );
           })}
-        </View>
-      </View>
+        </ScrollView>
 
-      <FlatList
-        data={filtered}
-        keyExtractor={(item) => item.id}
-        renderItem={renderChallengeCard}
-        contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View className="items-center justify-center py-16">
-            <Text className="text-base font-medium text-[#6B7280]">
-              No challenges found
-            </Text>
+        {/* Challenge Cards */}
+        <View className="gap-[16px]">
+          {filtered.map((item) => {
+            const isClosed = item.status === 'Closed';
+            return (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.88}
+                onPress={() => navigation.navigate('ChallengeDetail', { challengeId: item.id })}
+                className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[12px]"
+                style={{
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.04,
+                  shadowRadius: 10,
+                  elevation: 2,
+                }}
+              >
+                <View className="flex-row items-center justify-between">
+                  <View className="bg-[#EBE5F7] px-[10px] py-[4px] rounded-full">
+                    <Text className="text-[#7E5DF6] text-[12px] font-semibold">
+                      {item.category}
+                    </Text>
+                  </View>
+                  <View
+                    className="px-[10px] py-[4px] rounded-full"
+                    style={{
+                      backgroundColor: isClosed
+                        ? 'rgba(107, 114, 128, 0.14)'
+                        : 'rgba(22, 163, 74, 0.14)',
+                    }}
+                  >
+                    <Text
+                      className="text-[12px] font-semibold"
+                      style={{ color: isClosed ? '#6B7280' : '#16A34A' }}
+                    >
+                      {item.status}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text className="text-[18px] font-bold text-black">
+                  {item.title}
+                </Text>
+
+                <Text className="text-[13px] font-medium text-[#5A6270]">
+                  {item.meta}
+                </Text>
+
+                <View className="flex-row items-center justify-between pt-1">
+                  <Text className="text-[14px] font-bold text-[#7E5DF6]">
+                    {item.reward}
+                  </Text>
+                  <View className="bg-[#7E5DF6] px-[14px] py-[6px] rounded-full">
+                    <Text className="text-white text-[13px] font-semibold">
+                      {item.cta}
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Pagination Bar */}
+        <View
+          className="bg-white border border-[#E8EFF3] rounded-[20px] px-[14px] flex-row items-center justify-between"
+          style={{ height: 44 }}
+        >
+          <TouchableOpacity onPress={() => setPage((p) => Math.max(1, p - 1))}>
+            <Text className="text-[13px] font-semibold text-[#9CA3AF]">Prev</Text>
+          </TouchableOpacity>
+
+          <View className="flex-row gap-[6px]">
+            {[1, 2, 3, 4].map((num) => (
+              <TouchableOpacity
+                key={num}
+                onPress={() => setPage(num)}
+                className={`px-[10px] py-[3px] rounded-full ${
+                  page === num ? 'bg-[#7E5DF6]' : 'bg-[#F2F4F8]'
+                }`}
+              >
+                <Text
+                  className={`text-[12px] font-semibold ${
+                    page === num ? 'text-white' : 'text-[#5A6270]'
+                  }`}
+                >
+                  {num}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
-        }
-      />
+
+          <TouchableOpacity onPress={() => setPage((p) => Math.min(4, p + 1))}>
+            <Text className="text-[13px] font-semibold text-[#7E5DF6]">Next</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };

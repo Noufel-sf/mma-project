@@ -1,6 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '@/navigation/types';
+import { PublicHomeScreen } from '@/features/challenges/screens/PublicHomeScreen';
 import { ChallengesFeedScreen } from '@/features/challenges/screens/ChallengesFeedScreen';
 import { CalendarScreen } from '@/features/challenges/screens/CalendarScreen';
 import { DocumentsScreen } from '@/features/challenges/screens/DocumentsScreen';
@@ -38,7 +39,7 @@ export const MainTabNavigator: React.FC = () => {
     >
       <Tab.Screen
         name="Feed"
-        component={ChallengesFeedScreen as any}
+        component={PublicHomeScreen as any}
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,

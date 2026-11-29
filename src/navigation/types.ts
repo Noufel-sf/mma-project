@@ -27,5 +27,6 @@ export type RootStackParamList = {
   OtpVerification: { email: string };
   ResetPassword: { email?: string };
   Main: NavigatorScreenParams<MainTabParamList>;
+  HowItWorks: undefined;
   ChallengeDetail: { challengeId: string };
 };
