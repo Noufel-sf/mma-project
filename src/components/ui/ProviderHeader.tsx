@@ -12,7 +12,7 @@ interface ProviderHeaderProps {
   showBack?: boolean;
   showBell?: boolean;
   unreadCount?: number;
-  bellRoute?: 'ProviderNotifications' | 'ParticipantNotifications';
+  bellRoute?: 'ProviderNotifications' | 'ParticipantNotifications' | 'AdminNotifications';
 }
 
 export const ProviderHeader: React.FC<ProviderHeaderProps> = ({
@@ -37,7 +37,9 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({
   const handleNotifications = () => {
     const target =
       bellRoute ??
-      (selectedRole === 'provider'
+      (selectedRole === 'admin'
+        ? 'AdminNotifications'
+        : selectedRole === 'provider'
         ? 'ProviderNotifications'
         : 'ParticipantNotifications');
     navigation.navigate(target);

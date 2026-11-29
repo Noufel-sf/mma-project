@@ -15,6 +15,11 @@ import { ParticipantHomeScreen } from '@/features/participant/screens/Participan
 import { ParticipantSearchFiltersScreen } from '@/features/participant/screens/ParticipantSearchFiltersScreen';
 import { ParticipantMyTeamsScreen } from '@/features/participant/screens/ParticipantMyTeamsScreen';
 import { ParticipantMySubmissionsScreen } from '@/features/participant/screens/ParticipantMySubmissionsScreen';
+import { AdminHomeScreen } from '@/features/admin/screens/AdminHomeScreen';
+import { AdminProvidersScreen } from '@/features/admin/screens/AdminProvidersScreen';
+import { AdminReportsScreen } from '@/features/admin/screens/AdminReportsScreen';
+import { AdminPaymentsMonitorScreen } from '@/features/admin/screens/AdminPaymentsMonitorScreen';
+import { AdminProfileScreen } from '@/features/admin/screens/AdminProfileScreen';
 import { useAppSelector } from '@/store/hooks';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -125,10 +130,22 @@ const tabLabels: Record<keyof MainTabParamList, string> = {
 };
 
 const FloatingPillTabBar: React.FC<
-  BottomTabBarProps & { isProvider: boolean; isAuthenticatedParticipant: boolean }
-> = ({ state, navigation, isProvider, isAuthenticatedParticipant }) => {
+  BottomTabBarProps & {
+    isProvider: boolean;
+    isAdmin: boolean;
+    isAuthenticatedParticipant: boolean;
+  }
+> = ({ state, navigation, isProvider, isAdmin, isAuthenticatedParticipant }) => {
   const insets = useSafeAreaInsets();
-  const labels: Record<keyof MainTabParamList, string> = isProvider
+  const labels: Record<keyof MainTabParamList, string> = isAdmin
+    ? {
+        Feed: 'Home',
+        Challenges: 'Providers',
+        Teams: 'Reports',
+        About: 'Payments',
+        Profile: 'Profile',
+      }
+    : isProvider
     ? {
         Feed: 'Home',
         Challenges: 'Challenges',
@@ -234,8 +251,9 @@ const FloatingPillTabBar: React.FC<
 export const MainTabNavigator: React.FC = () => {
   const selectedRole = useAppSelector((state) => state.auth.selectedRole);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const isAdmin = selectedRole === 'admin';
   const isProvider = selectedRole === 'provider';
-  const isAuthenticatedParticipant = isAuthenticated && !isProvider;
+  const isAuthenticatedParticipant = isAuthenticated && !isProvider && !isAdmin;
 
   return (
     <Tab.Navigator
@@ -243,6 +261,7 @@ export const MainTabNavigator: React.FC = () => {
         <FloatingPillTabBar
           {...props}
           isProvider={isProvider}
+          isAdmin={isAdmin}
           isAuthenticatedParticipant={isAuthenticatedParticipant}
         />
       )}
@@ -251,7 +270,9 @@ export const MainTabNavigator: React.FC = () => {
       <Tab.Screen
         name="Feed"
         component={
-          (isProvider
+          (isAdmin
+            ? AdminHomeScreen
+            : isProvider
             ? ProviderHomeScreen
             : isAuthenticatedParticipant
             ? ParticipantHomeScreen
@@ -261,30 +282,39 @@ export const MainTabNavigator: React.FC = () => {
       <Tab.Screen
         name="Challenges"
         component={
-          (isProvider
+          (isAdmin
+            ? AdminProvidersScreen
+            : isProvider
             ? ProviderAllChallengesScreen
             : isAuthenticatedParticipant
             ? ParticipantSearchFiltersScreen
             : ChallengesFeedScreen) as any
         }
       />
-      {isAuthenticatedParticipant && (
+      {(isAuthenticatedParticipant || isAdmin) && (
         <Tab.Screen
           name="Teams"
-          component={ParticipantMyTeamsScreen as any}
+          component={
+            (isAdmin ? AdminReportsScreen : ParticipantMyTeamsScreen) as any
+          }
         />
       )}
       <Tab.Screen
         name="About"
         component={
-          (isProvider
+          (isAdmin
+            ? AdminPaymentsMonitorScreen
+            : isProvider
             ? ProviderSubmissionsListScreen
             : isAuthenticatedParticipant
             ? ParticipantMySubmissionsScreen
             : HowItWorksScreen) as any
         }
       />
-      <Tab.Screen name="Profile" component={ProfileScreen as any} />
+      <Tab.Screen
+        name="Profile"
+        component={(isAdmin ? AdminProfileScreen : ProfileScreen) as any}
+      />
     </Tab.Navigator>
   );
 };

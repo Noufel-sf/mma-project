@@ -54,6 +54,11 @@ import { ParticipantEvaluationResultScreen } from '@/features/participant/screen
 import { ParticipantCertificatesScreen } from '@/features/participant/screens/ParticipantCertificatesScreen';
 import { ParticipantReportComplaintScreen } from '@/features/participant/screens/ParticipantReportComplaintScreen';
 import { ParticipantNotificationsScreen } from '@/features/participant/screens/ParticipantNotificationsScreen';
+import { AdminUserManagementScreen } from '@/features/admin/screens/AdminUserManagementScreen';
+import { AdminChallengeModerationQueueScreen } from '@/features/admin/screens/AdminChallengeModerationQueueScreen';
+import { AdminChallengeReviewDetailsScreen } from '@/features/admin/screens/AdminChallengeReviewDetailsScreen';
+import { AdminActivityLogScreen } from '@/features/admin/screens/AdminActivityLogScreen';
+import { AdminNotificationsScreen } from '@/features/admin/screens/AdminNotificationsScreen';
 import { MainTabNavigator } from '@/navigation/MainTabNavigator';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -253,6 +258,31 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen
         name="ParticipantNotifications"
         component={ParticipantNotificationsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="AdminUserManagement"
+        component={AdminUserManagementScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="AdminChallengeModerationQueue"
+        component={AdminChallengeModerationQueueScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="AdminChallengeReviewDetails"
+        component={AdminChallengeReviewDetailsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="AdminActivityLog"
+        component={AdminActivityLogScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="AdminNotifications"
+        component={AdminNotificationsScreen}
         options={{ animation: 'slide_from_right' }}
       />
     </Stack.Navigator>
