@@ -21,12 +21,16 @@ export const HowItWorksScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* Header */}
       <View className="flex-row items-center justify-between px-6 py-4 bg-white/80 border-b border-[#F3F4F6]">
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          className="w-9 h-9 rounded-full bg-[#F3F4F6] items-center justify-center"
-        >
-          <ArrowLeft size={18} color="#000000" />
-        </TouchableOpacity>
+        {navigation.canGoBack() ? (
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="w-9 h-9 rounded-full bg-[#F3F4F6] items-center justify-center"
+          >
+            <ArrowLeft size={18} color="#000000" />
+          </TouchableOpacity>
+        ) : (
+          <View className="w-9" />
+        )}
         <Text className="text-[18px] font-semibold text-black">
           About Point 43
         </Text>
@@ -34,7 +38,7 @@ export const HowItWorksScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 22, gap: 18 }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 22, paddingBottom: 108, gap: 18 }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="text-[28px] font-bold text-black">

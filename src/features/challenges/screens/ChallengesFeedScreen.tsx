@@ -72,7 +72,7 @@ export const ChallengesFeedScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 18, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 108, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="gap-[6px]">

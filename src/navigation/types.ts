@@ -3,8 +3,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 export type MainTabParamList = {
   Feed: undefined;
   Challenges: undefined;
-  Calendar: undefined;
-  Documents: undefined;
+  About: undefined;
   Profile: undefined;
 };
 

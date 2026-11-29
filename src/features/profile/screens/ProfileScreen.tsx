@@ -51,7 +51,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
       <BackgroundGlow variant="default" />
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 32, gap: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 108, gap: 12 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero Card */}

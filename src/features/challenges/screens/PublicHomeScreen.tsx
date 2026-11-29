@@ -48,7 +48,7 @@ export const PublicHomeScreen: React.FC<Props> = ({ navigation }) => {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <BackgroundGlow variant="default" />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, gap: 18 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 108, gap: 18 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
