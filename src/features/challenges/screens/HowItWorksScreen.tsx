@@ -38,7 +38,7 @@ export const HowItWorksScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 22, paddingBottom: 108, gap: 18 }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 108, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="text-[28px] font-bold text-black">

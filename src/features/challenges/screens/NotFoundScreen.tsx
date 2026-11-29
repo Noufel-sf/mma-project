@@ -15,7 +15,7 @@ export const NotFoundScreen: React.FC<Props> = ({ navigation }) => {
       <BackgroundGlow variant="default" />
 
       {/* Header */}
-      <View className="flex-row items-center justify-between px-5 py-4 border-b border-[#F3F4F6]">
+      <View className="flex-row items-center justify-between px-6 py-4 border-b border-[#F3F4F6]">
         <Logo size="sm" showSlogan showNumber={false} />
         <View className="flex-row items-center gap-[8px]">
           <TouchableOpacity

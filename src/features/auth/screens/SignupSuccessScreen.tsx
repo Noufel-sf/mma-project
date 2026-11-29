@@ -30,7 +30,7 @@ export const SignupSuccessScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 30, paddingHorizontal: 20 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 28, paddingHorizontal: 24 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center gap-[26px]">

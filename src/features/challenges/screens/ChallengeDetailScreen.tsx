@@ -45,7 +45,7 @@ export const ChallengeDetailScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 18, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Title Card */}
