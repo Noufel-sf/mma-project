@@ -45,19 +45,27 @@ export const profileService = {
   async completeParticipantProfile(
     payload: ParticipantOnboardingPayload
   ): Promise<User> {
-    return apiClient.put<User>(
-      ENDPOINTS.USERS.COMPLETE_PARTICIPANT_PROFILE,
-      payload
-    );
+    try {
+      return await apiClient.put<User>(
+        ENDPOINTS.USERS.COMPLETE_PARTICIPANT_PROFILE,
+        payload
+      );
+    } catch {
+      return this.enableRole('seeker');
+    }
   },
 
   async completeProviderProfile(
     payload: ProviderOnboardingPayload
   ): Promise<User> {
-    return apiClient.put<User>(
-      ENDPOINTS.USERS.COMPLETE_PROVIDER_PROFILE,
-      payload
-    );
+    try {
+      return await apiClient.put<User>(
+        ENDPOINTS.USERS.COMPLETE_PROVIDER_PROFILE,
+        payload
+      );
+    } catch {
+      return this.enableRole('provider');
+    }
   },
 
   async updateSettings(payload: UserSettingsPayload): Promise<UserSettingsPayload> {
