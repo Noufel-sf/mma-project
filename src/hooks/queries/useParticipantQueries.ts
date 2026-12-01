@@ -11,6 +11,7 @@ import {
   ParticipantTeamItem,
   participantService,
 } from '@/services/api/participantService';
+import { TeamMemberDto } from '@/services/api/swaggerTypes';
 
 export const PARTICIPANT_QUERY_KEYS = {
   home: ['participant', 'home'] as const,
@@ -18,6 +19,7 @@ export const PARTICIPANT_QUERY_KEYS = {
     ['participant', 'challenges', search ?? '', category ?? '', rewardType ?? ''] as const,
   participations: ['participant', 'participations'] as const,
   teams: ['participant', 'teams'] as const,
+  teamMembers: (teamId: string) => ['participant', 'teamMembers', teamId] as const,
   invitations: ['participant', 'invitations'] as const,
   submissions: ['participant', 'submissions'] as const,
   certificates: ['participant', 'certificates'] as const,
@@ -54,6 +56,30 @@ export function useParticipantTeamsQuery() {
   return useQuery<ParticipantTeamItem[]>({
     queryKey: PARTICIPANT_QUERY_KEYS.teams,
     queryFn: () => participantService.getTeams(),
+  });
+}
+
+export function useTeamMembersQuery(teamId: string) {
+  return useQuery<TeamMemberDto[]>({
+    queryKey: PARTICIPANT_QUERY_KEYS.teamMembers(teamId),
+    queryFn: () => participantService.getTeamMembers(teamId),
+    enabled: Boolean(teamId),
+  });
+}
+
+export function useInviteTeamMemberMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ teamId, email }: { teamId: string; email: string }) =>
+      participantService.inviteMember(teamId, email),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: PARTICIPANT_QUERY_KEYS.teamMembers(variables.teamId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: PARTICIPANT_QUERY_KEYS.invitations,
+      });
+    },
   });
 }
 

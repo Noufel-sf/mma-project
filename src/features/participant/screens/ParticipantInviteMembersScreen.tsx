@@ -3,31 +3,67 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, SlidersHorizontal } from 'lucide-react-native';
+import { RouteProp, useRoute } from '@react-navigation/native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
-import { EligibleSolverItem } from '@/services/api/participantService';
+import { TextField } from '@/components/ui/TextField';
+import {
+  useInviteTeamMemberMutation,
+  useTeamMembersQuery,
+} from '@/hooks/queries/useParticipantQueries';
+import { RootStackParamList } from '@/navigation/types';
+import { ApiError } from '@/services/api/client';
+
+type InviteMembersRouteProp = RouteProp<
+  RootStackParamList,
+  'ParticipantInviteMembers'
+>;
 
 export const ParticipantInviteMembersScreen: React.FC = () => {
-  const [search, setSearch] = useState('');
-  const [solvers, setSolvers] = useState<EligibleSolverItem[]>([]);
+  const route = useRoute<InviteMembersRouteProp>();
+  const teamId = route.params?.teamId ?? '';
+  const [email, setEmail] = useState('');
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const [inlineSuccess, setInlineSuccess] = useState<string | null>(null);
 
-  const filtered = solvers.filter(
-    (s) =>
-      !search.trim() ||
-      s.name.toLowerCase().includes(search.trim().toLowerCase()) ||
-      s.skills.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const inviteMutation = useInviteTeamMemberMutation();
+  const { data: members = [] } = useTeamMembersQuery(teamId);
+  const invitedMembers = members.filter((m) => m.status === 'INVITED');
 
-  const handleInvite = (id: string) => {
-    setSolvers((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, invited: true } : s))
+  const handleSendInvite = () => {
+    setInlineError(null);
+    setInlineSuccess(null);
+
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      setInlineError('Please enter a valid teammate email address.');
+      return;
+    }
+    if (!teamId) {
+      setInlineError('Missing team ID.');
+      return;
+    }
+
+    inviteMutation.mutate(
+      { teamId, email: trimmed },
+      {
+        onSuccess: () => {
+          setInlineSuccess(`Invitation sent to ${trimmed}.`);
+          setEmail('');
+        },
+        onError: (err) => {
+          setInlineError(
+            err instanceof ApiError
+              ? err.message
+              : 'Unable to send invitation. Please try again.'
+          );
+        },
+      }
     );
   };
 
@@ -42,46 +78,61 @@ export const ParticipantInviteMembersScreen: React.FC = () => {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.searchBox}>
-          <Search size={18} color="#9CA3AF" />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search solvers by name or skill..."
-            placeholderTextColor="#9CA3AF"
-            style={styles.searchInput}
-          />
-          <SlidersHorizontal size={18} color="#7E5DF6" />
-        </View>
+        <Text style={styles.heading}>Invite Teammate</Text>
 
-        <Text style={styles.heading}>Suggested Eligible Solvers</Text>
+        <TextField
+          label="Teammate Email"
+          placeholder="e.g. teammate@example.com"
+          value={email}
+          onChangeText={(text) => {
+            setEmail(text);
+            if (inlineError) setInlineError(null);
+            if (inlineSuccess) setInlineSuccess(null);
+          }}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          error={inlineError ?? undefined}
+        />
 
-        {filtered.length === 0 ? (
+        {inlineSuccess ? (
+          <View style={styles.successBox}>
+            <Text style={styles.successText}>{inlineSuccess}</Text>
+          </View>
+        ) : null}
+
+        <Button
+          title="Send Team Invitation"
+          onPress={handleSendInvite}
+          loading={inviteMutation.isPending}
+          fullWidth
+          size="lg"
+        />
+
+        <Text style={styles.subHeading}>
+          Pending Team Invitations ({invitedMembers.length})
+        </Text>
+
+        {invitedMembers.length === 0 ? (
           <EmptyState
-            title="No Eligible Solvers"
-            description="No eligible solvers matched your search or are available to invite right now."
+            title="No Pending Invitations"
+            description="Send an invitation above to add teammates to your team."
           />
         ) : (
-          filtered.map((solver) => (
-            <View key={solver.id} style={styles.solverCard}>
+          invitedMembers.map((inv) => (
+            <View key={inv.id} style={styles.solverCard}>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.solverName}>{solver.name}</Text>
-                <Text style={styles.solverSkills}>{solver.skills}</Text>
+                <Text style={styles.solverName}>
+                  User {inv.userId.slice(0, 8)}
+                </Text>
+                <Text style={styles.solverSkills}>
+                  Role: {inv.role} · Invited {inv.invitedAt?.slice(0, 10) || ''}
+                </Text>
               </View>
-              {solver.invited ? (
-                <View style={styles.invitedBadge}>
-                  <Text style={styles.invitedText}>Invited</Text>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => handleInvite(solver.id)}
-                  style={styles.inviteBtn}
-                >
-                  <Text style={styles.inviteBtnText}>Invite</Text>
-                </TouchableOpacity>
-              )}
+              <View style={styles.invitedBadge}>
+                <Text style={styles.invitedText}>{inv.status}</Text>
+              </View>
             </View>
           ))
         )}
@@ -101,78 +152,65 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
     gap: 16,
   },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E1E3E4',
-    borderRadius: 24,
-    height: 54,
-    paddingHorizontal: 18,
-    gap: 10,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 7 },
-    shadowOpacity: 0.04,
-    shadowRadius: 13,
-    elevation: 2,
-  },
-  searchInput: {
-    flex: 1,
-    fontFamily: 'Cairo-SemiBold',
-    fontSize: 14,
-    color: '#000000',
-  },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontSize: 17,
-    color: '#000000',
+    fontWeight: '700',
+    fontSize: 22,
+    color: '#0F172A',
+  },
+  subHeading: {
+    fontFamily: 'Cairo-Bold',
+    fontWeight: '700',
+    fontSize: 18,
+    color: '#0F172A',
+    marginTop: 4,
+  },
+  successBox: {
+    borderRadius: 12,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  successText: {
+    fontFamily: 'Cairo-SemiBold',
+    fontSize: 13,
+    color: '#047857',
   },
   solverCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: '#E8EFF3',
-    padding: 14,
-    gap: 10,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 20,
-    elevation: 2,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
   },
   solverName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '700',
     fontSize: 15,
-    color: '#000000',
+    color: '#111827',
   },
   solverSkills: {
     fontFamily: 'Cairo-Regular',
-    fontSize: 12,
-    color: '#5A6270',
-  },
-  inviteBtn: {
-    backgroundColor: '#7E5DF6',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 9999,
-  },
-  inviteBtnText: {
-    fontFamily: 'Cairo-SemiBold',
-    fontSize: 13,
-    color: '#FFFFFF',
+    fontSize: 12.5,
+    color: '#6B7280',
   },
   invitedBadge: {
-    backgroundColor: '#EBE5F7',
-    paddingHorizontal: 14,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 9999,
   },
   invitedText: {
-    fontFamily: 'Cairo-SemiBold',
-    fontSize: 13,
-    color: '#7E5DF6',
+    fontFamily: 'Cairo-Bold',
+    fontWeight: '700',
+    fontSize: 12,
+    color: '#D97706',
   },
 });

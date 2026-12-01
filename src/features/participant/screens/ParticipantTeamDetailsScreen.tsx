@@ -5,8 +5,13 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
-import { useParticipantTeamsQuery } from '@/hooks/queries/useParticipantQueries';
+import {
+  useParticipantInvitationsQuery,
+  useParticipantTeamsQuery,
+  useTeamMembersQuery,
+} from '@/hooks/queries/useParticipantQueries';
 import { RootStackParamList } from '@/navigation/types';
 
 type TeamDetailsRouteProp = RouteProp<
@@ -17,9 +22,20 @@ type TeamDetailsRouteProp = RouteProp<
 export const ParticipantTeamDetailsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<TeamDetailsRouteProp>();
-  const teamId = route.params?.teamId ?? 'team-1';
-  const { data: teams = [] } = useParticipantTeamsQuery();
+  const teamId = route.params?.teamId ?? '';
+  const { data: teams = [], isLoading: teamsLoading } = useParticipantTeamsQuery();
   const team = teams.find((t) => t.id === teamId) ?? teams[0];
+  const resolvedTeamId = team?.id ?? teamId;
+
+  const { data: members = [], isLoading: membersLoading } =
+    useTeamMembersQuery(resolvedTeamId);
+  const { data: myInvitations = [] } = useParticipantInvitationsQuery();
+
+  const acceptedMembers = members.filter((m) => m.status === 'ACCEPTED');
+  const teamPendingInvitations = members.filter((m) => m.status === 'INVITED');
+  const matchingIncoming = myInvitations.filter(
+    (inv) => inv.id === resolvedTeamId
+  );
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
@@ -33,68 +49,128 @@ export const ParticipantTeamDetailsScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
-          <View style={styles.topRow}>
-            <Text style={styles.teamName}>{team?.name ?? 'Atlas Builders'}</Text>
-            <View style={styles.roleBadge}>
-              <Text style={styles.roleBadgeText}>
-                {team?.role ?? 'Team Lead'}
+        {!teamsLoading && !team ? (
+          <EmptyState
+            title="Team Not Found"
+            description="This team could not be loaded or no longer exists."
+            actionLabel="Create a Team"
+            onAction={() => navigation.navigate('ParticipantCreateTeam')}
+          />
+        ) : team ? (
+          <>
+            <View style={styles.card}>
+              <View style={styles.topRow}>
+                <Text style={styles.teamName}>{team.name}</Text>
+                <View style={styles.roleBadge}>
+                  <Text style={styles.roleBadgeText}>{team.role}</Text>
+                </View>
+              </View>
+              <Text style={styles.challengeText}>{team.challengeTitle}</Text>
+              <Text style={styles.membersSummary}>{team.membersSummary}</Text>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>
+                Team Members ({acceptedMembers.length})
               </Text>
+              {membersLoading ? (
+                <Text style={styles.emptyInline}>Loading members...</Text>
+              ) : acceptedMembers.length === 0 ? (
+                <Text style={styles.emptyInline}>
+                  No accepted members yet. Invite teammates below.
+                </Text>
+              ) : (
+                acceptedMembers.map((member) => (
+                  <View key={member.id} style={styles.memberRow}>
+                    <Text style={styles.memberName}>
+                      User {member.userId.slice(0, 8)}
+                    </Text>
+                    <Text style={styles.memberRole}>{member.role}</Text>
+                  </View>
+                ))
+              )}
             </View>
-          </View>
-          <Text style={styles.challengeText}>
-            {team?.challengeTitle ?? 'Challenge: Smart Urban Mobility Optimizer'}
-          </Text>
-          <Text style={styles.membersSummary}>
-            {team?.membersSummary ?? '4 Members · Submission Draft Ready'}
-          </Text>
-        </View>
 
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>
-            Team Members ({team?.members.length ?? 4}/4)
-          </Text>
-          {(team?.members ?? []).map((member) => (
-            <View key={member.id} style={styles.memberRow}>
-              <Text style={styles.memberName}>{member.name}</Text>
-              <Text style={styles.memberRole}>{member.role}</Text>
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>
+                Invitations ({teamPendingInvitations.length + matchingIncoming.length})
+              </Text>
+              {membersLoading ? (
+                <Text style={styles.emptyInline}>Loading invitations...</Text>
+              ) : teamPendingInvitations.length === 0 &&
+                matchingIncoming.length === 0 ? (
+                <Text style={styles.emptyInline}>
+                  No pending invitations for this team right now.
+                </Text>
+              ) : (
+                <>
+                  {teamPendingInvitations.map((inv) => (
+                    <View key={inv.id} style={styles.inviteRow}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={styles.memberName}>
+                          User {inv.userId.slice(0, 8)}
+                        </Text>
+                        <Text style={styles.inviteMeta}>
+                          Role: {inv.role} · Invited{' '}
+                          {inv.invitedAt?.slice(0, 10) || ''}
+                        </Text>
+                      </View>
+                      <View style={styles.invitedBadge}>
+                        <Text style={styles.invitedBadgeText}>{inv.status}</Text>
+                      </View>
+                    </View>
+                  ))}
+                  {matchingIncoming.map((inv) => (
+                    <View key={`in-${inv.id}`} style={styles.inviteRow}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={styles.memberName}>{inv.teamName}</Text>
+                        <Text style={styles.inviteMeta}>{inv.membersSummary}</Text>
+                      </View>
+                      <View style={styles.invitedBadge}>
+                        <Text style={styles.invitedBadgeText}>
+                          {inv.spotsLabel}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+                </>
+              )}
             </View>
-          ))}
-        </View>
 
-        <View style={styles.card}>
-          <Text style={styles.subTitle}>Submission Status</Text>
-          <View style={styles.statusBadge}>
-            <Text style={styles.statusText}>
-              {team?.submissionStatus ?? 'Submitted'}
-            </Text>
-          </View>
-          <Text style={styles.activityText}>
-            {team?.lastActivity ??
-              'Last activity: Mehdi uploaded architecture_v2.pdf 1h ago.'}
-          </Text>
-        </View>
+            <View style={styles.card}>
+              <Text style={styles.subTitle}>Submission Status</Text>
+              <View style={styles.statusBadge}>
+                <Text style={styles.statusText}>{team.submissionStatus}</Text>
+              </View>
+              {team.lastActivity ? (
+                <Text style={styles.activityText}>{team.lastActivity}</Text>
+              ) : null}
+            </View>
 
-        <Button
-          title="Invite Eligible Members"
-          onPress={() =>
-            navigation.navigate('ParticipantInviteMembers', { teamId })
-          }
-          fullWidth
-          size="lg"
-        />
+            <Button
+              title="Invite Members by Email"
+              onPress={() =>
+                navigation.navigate('ParticipantInviteMembers', {
+                  teamId: resolvedTeamId,
+                })
+              }
+              fullWidth
+              size="lg"
+            />
 
-        <Button
-          title="Go to Solution Submission"
-          variant="outline"
-          onPress={() =>
-            navigation.navigate('ParticipantSubmitSolution', {
-              challengeId: 'ch-1',
-            })
-          }
-          fullWidth
-          size="lg"
-        />
+            <Button
+              title="Go to Solution Submission"
+              variant="outline"
+              onPress={() =>
+                navigation.navigate('ParticipantSubmitSolution', {
+                  challengeId: resolvedTeamId,
+                })
+              }
+              fullWidth
+              size="lg"
+            />
+          </>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -106,8 +182,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 110,
     gap: 16,
   },
@@ -128,11 +204,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
   },
   teamName: {
+    flex: 1,
     fontFamily: 'Cairo-Bold',
-    fontSize: 18,
-    color: '#000000',
+    fontWeight: '700',
+    fontSize: 19,
+    color: '#0F172A',
   },
   roleBadge: {
     backgroundColor: '#EBE5F7',
@@ -157,29 +236,63 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '700',
     fontSize: 17,
-    color: '#000000',
+    color: '#0F172A',
+  },
+  emptyInline: {
+    fontFamily: 'Cairo-Regular',
+    fontSize: 13.5,
+    color: '#6B7280',
   },
   memberRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 3,
+    paddingVertical: 4,
+  },
+  inviteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#F3F4F6',
+    gap: 10,
   },
   memberName: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '600',
     fontSize: 14,
-    color: '#000000',
+    color: '#111827',
+  },
+  inviteMeta: {
+    fontFamily: 'Cairo-Regular',
+    fontSize: 12.5,
+    color: '#6B7280',
   },
   memberRole: {
     fontFamily: 'Cairo-Regular',
     fontSize: 13,
     color: '#7E5DF6',
   },
+  invitedBadge: {
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
+  invitedBadgeText: {
+    fontFamily: 'Cairo-Bold',
+    fontWeight: '700',
+    fontSize: 11.5,
+    color: '#D97706',
+  },
   subTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '700',
     fontSize: 16,
-    color: '#000000',
+    color: '#0F172A',
   },
   statusBadge: {
     alignSelf: 'flex-start',

@@ -278,6 +278,13 @@ export const participantService = {
     };
   },
 
+  async getTeamMembers(teamId: string): Promise<TeamMemberDto[]> {
+    const raw = await apiClient.get<TeamMemberDto[]>(
+      ENDPOINTS.PARTICIPANT.TEAM_MEMBERS(teamId)
+    );
+    return Array.isArray(raw) ? raw : [];
+  },
+
   async getInvitations(): Promise<ParticipantTeamInvitation[]> {
     const raw = await apiClient.get<TeamMemberDto[]>(ENDPOINTS.PARTICIPANT.TEAM_INVITATIONS);
     return (Array.isArray(raw) ? raw : []).map((inv) => ({
