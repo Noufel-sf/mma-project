@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -24,15 +25,27 @@ export const ParticipantCreateTeamScreen: React.FC = () => {
   const [challengeTitle, setChallengeTitle] = useState('');
   const [capacity, setCapacity] = useState('');
   const [bio, setBio] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleCreate = async () => {
-    const created = await createTeamMutation.mutateAsync({
-      name,
-      challengeTitle,
-      capacity,
-      bio,
-    });
-    navigation.navigate('ParticipantInviteMembers', { teamId: created.id });
+    setErrorMessage(null);
+    if (!name.trim()) {
+      setErrorMessage('Please enter a team name.');
+      return;
+    }
+    try {
+      const created = await createTeamMutation.mutateAsync({
+        name: name.trim(),
+        challengeTitle: challengeTitle.trim(),
+        capacity: capacity.trim(),
+        bio: bio.trim(),
+      });
+      navigation.navigate('ParticipantInviteMembers', { teamId: created.id });
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to create team. Please try again.'
+      );
+    }
   };
 
   return (
@@ -54,22 +67,39 @@ export const ParticipantCreateTeamScreen: React.FC = () => {
         >
           <Text style={styles.heading}>Form a Challenge Team</Text>
 
-          <TextField label="Team Name" value={name} onChangeText={setName} />
+          <TextField
+            label="Team Name"
+            placeholder="e.g. Atlas Builders"
+            value={name}
+            onChangeText={(text) => {
+              setName(text);
+              if (errorMessage) setErrorMessage(null);
+            }}
+          />
           <TextField
             label="Target Challenge"
+            placeholder="e.g. Smart Urban Mobility Optimizer"
             value={challengeTitle}
             onChangeText={setChallengeTitle}
           />
           <TextField
             label="Team Capacity"
+            placeholder="e.g. 4 Members Max"
             value={capacity}
             onChangeText={setCapacity}
           />
           <TextField
             label="Team Bio / Needed Roles"
+            placeholder="e.g. Looking for 1 Backend engineer & 1 ML specialist"
             value={bio}
             onChangeText={setBio}
           />
+
+          {errorMessage ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            </View>
+          ) : null}
 
           <Button
             title="Create Team & Invite Members"
@@ -107,5 +137,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Cairo-Bold',
     fontSize: 24,
     color: '#000000',
+  },
+  errorBox: {
+    borderRadius: 12,
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  errorText: {
+    fontFamily: 'Cairo-SemiBold',
+    fontSize: 13,
+    color: '#DC2626',
   },
 });
