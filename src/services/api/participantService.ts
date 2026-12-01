@@ -123,9 +123,9 @@ export interface ParticipantHomeData {
   bestScore: string;
   upcomingDeadlineTitle: string;
   upcomingDeadlineDesc: string;
-  featuredTeam: ParticipantTeamItem;
-  pendingInvitation: ParticipantTeamInvitation;
-  recommendedChallenge: ParticipantChallengeCard;
+  featuredTeam?: ParticipantTeamItem;
+  pendingInvitation?: ParticipantTeamInvitation;
+  recommendedChallenge?: ParticipantChallengeCard;
 }
 
 function mapChallengeCard(c: ChallengeResponse): ParticipantChallengeCard {
@@ -164,42 +164,26 @@ function mapChallengeCard(c: ChallengeResponse): ParticipantChallengeCard {
 
 export const participantService = {
   async getHome(): Promise<ParticipantHomeData> {
-    const [challenges, teams, rewards] = await Promise.all([
+    const [challenges, teams, rewards, invitations] = await Promise.all([
       this.getChallenges(),
       this.getTeams().catch(() => [] as ParticipantTeamItem[]),
       this.getCertificates().catch(() => [] as ParticipantCertificateItem[]),
+      this.getInvitations().catch(() => [] as ParticipantTeamInvitation[]),
     ]);
 
     const featuredChallenge = challenges[0];
-    const featuredTeam = teams[0] ?? {
-      id: 'team-default',
-      name: 'No Team Yet',
-      challengeTitle: featuredChallenge?.title ?? 'Explore Challenges',
-      role: 'Member',
-      membersSummary: 'Create or join a team',
-      members: [],
-      submissionStatus: 'Draft' as const,
-      lastActivity: '',
-    };
 
     return {
-      profileCompletion: 85,
+      profileCompletion: 100,
       joinedCount: teams.length,
       bestScore: rewards.length > 0 ? 'Winner' : '--',
       upcomingDeadlineTitle: featuredChallenge
         ? `Deadline · ${featuredChallenge.deadline}`
-        : 'Browse Open Challenges',
-      upcomingDeadlineDesc: featuredChallenge?.title ?? 'Ready for your next submission.',
-      featuredTeam,
-      pendingInvitation: {
-        id: 'inv-1',
-        teamName: 'Quantum Route',
-        inviterName: 'Team Lead',
-        challengeTitle: featuredChallenge?.title ?? 'Open Challenge',
-        spotsLabel: 'Open',
-        membersSummary: 'Pending response',
-        deadlineLabel: featuredChallenge?.deadline ?? '',
-      },
+        : 'No Upcoming Deadlines',
+      upcomingDeadlineDesc:
+        featuredChallenge?.title ?? 'Explore open challenges to participate.',
+      featuredTeam: teams[0],
+      pendingInvitation: invitations[0],
       recommendedChallenge: featuredChallenge,
     };
   },
@@ -292,6 +276,19 @@ export const participantService = {
       submissionStatus: 'Draft',
       lastActivity: 'Created just now',
     };
+  },
+
+  async getInvitations(): Promise<ParticipantTeamInvitation[]> {
+    const raw = await apiClient.get<TeamMemberDto[]>(ENDPOINTS.PARTICIPANT.TEAM_INVITATIONS);
+    return (Array.isArray(raw) ? raw : []).map((inv) => ({
+      id: inv.teamId || inv.id,
+      teamName: `Team ${inv.teamId.slice(0, 6)}`,
+      inviterName: `User ${inv.userId.slice(0, 6)}`,
+      challengeTitle: 'Team Challenge',
+      spotsLabel: inv.status,
+      membersSummary: `Status: ${inv.status}`,
+      deadlineLabel: '',
+    }));
   },
 
   async inviteMember(teamId: string, email: string): Promise<{ invited: boolean }> {

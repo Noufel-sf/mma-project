@@ -11,11 +11,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
-import { FALLBACK_ELIGIBLE_SOLVERS } from '@/hooks/queries/useParticipantQueries';
+import { EligibleSolverItem } from '@/services/api/participantService';
 
 export const ParticipantInviteMembersScreen: React.FC = () => {
   const [search, setSearch] = useState('');
-  const [solvers, setSolvers] = useState(FALLBACK_ELIGIBLE_SOLVERS);
+  const [solvers, setSolvers] = useState<EligibleSolverItem[]>([]);
 
   const filtered = solvers.filter(
     (s) =>

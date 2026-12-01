@@ -33,12 +33,8 @@ export const ProviderReportComplaintScreen: React.FC = () => {
 
   const [category, setCategory] =
     useState<ProviderReportItem['category']>('Plagiarism');
-  const [targetReference, setTargetReference] = useState(
-    'Submission #442 · Smart Urban Mobility Optimizer'
-  );
-  const [details, setDetails] = useState(
-    'Repository matches public template without attribution; attached diff comparison for review.'
-  );
+  const [targetReference, setTargetReference] = useState('');
+  const [details, setDetails] = useState('');
 
   const handleSubmit = async () => {
     if (!targetReference.trim() || !details.trim()) {

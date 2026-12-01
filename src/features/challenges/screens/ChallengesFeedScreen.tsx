@@ -13,58 +13,14 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { useChallengesQuery } from '@/hooks/queries/useChallengesQueries';
-import { ChallengeDto } from '@/services/api/types';
 import { Search, SlidersHorizontal } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Main'>;
 
-const filterTabs = ['All (24)', 'Engineering', 'UI/UX', 'AI'] as const;
-
-const fallbackChallenges: ChallengeDto[] = [
-  {
-    id: 'ch-1',
-    category: 'AI & Data',
-    status: 'Published',
-    title: 'Smart Urban Mobility Optimizer',
-    providerName: 'TechVision Algeria',
-    deadline: 'Dec 18, 2026',
-    reward: '250,000 DZD + Internship',
-    description:
-      'Design an algorithmic routing engine that predicts urban bus congestion in Algiers and reduces commuter wait times by 20%.',
-    requirements: [
-      'Source code repository + API documentation',
-      'Evaluation notebook with benchmark metrics',
-      '5-slide architecture deck (PDF)',
-    ],
-  },
-  {
-    id: 'ch-2',
-    category: 'UI/UX',
-    status: 'Published',
-    title: 'Accessible Telehealth Triage Flow',
-    providerName: 'MedLink DZ',
-    deadline: 'Dec 29, 2026',
-    reward: '180,000 DZD + Certificate',
-    description:
-      'Design an intuitive mobile triage workflow for rural clinics with offline support.',
-    requirements: ['Figma interactive prototype', 'Accessibility audit report'],
-  },
-  {
-    id: 'ch-3',
-    category: 'CleanTech',
-    status: 'Closed',
-    title: 'Solar Microgrid Load Predictor',
-    providerName: 'TechVision Algeria',
-    deadline: 'Nov 10, 2026',
-    reward: '300,000 DZD',
-    description:
-      'Forecast solar microgrid energy output using historical weather telemetry.',
-    requirements: ['Prediction model weights', 'Benchmark evaluation'],
-  },
-];
+const filterTabs = ['All', 'Engineering', 'UI/UX', 'AI'] as const;
 
 export const ChallengesFeedScreen: React.FC<Props> = ({ navigation }) => {
-  const [selectedFilter, setSelectedFilter] = useState<string>('All (24)');
+  const [selectedFilter, setSelectedFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
 
@@ -74,19 +30,9 @@ export const ChallengesFeedScreen: React.FC<Props> = ({ navigation }) => {
     page,
   });
 
-  const sourceList = data?.items ?? fallbackChallenges;
-  const filtered = data?.items
-    ? sourceList
-    : sourceList.filter((c) => {
-        const matchesSearch =
-          c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          c.category.toLowerCase().includes(searchQuery.toLowerCase());
-        if (selectedFilter === 'All (24)') return matchesSearch;
-        if (selectedFilter === 'AI') return matchesSearch && c.category.includes('AI');
-        return matchesSearch && c.category === selectedFilter;
-      });
+  const filtered = data?.items ?? [];
 
-  const totalPages = data?.totalPages ?? 4;
+  const totalPages = data?.totalPages ?? 1;
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>

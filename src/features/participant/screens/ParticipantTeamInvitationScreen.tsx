@@ -12,24 +12,52 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
-import { FALLBACK_INVITATION } from '@/hooks/queries/useParticipantQueries';
+import {
+  useParticipantInvitationsQuery,
+  useRespondInvitationMutation,
+} from '@/hooks/queries/useParticipantQueries';
 import { RootStackParamList } from '@/navigation/types';
 
 export const ParticipantTeamInvitationScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { data: invitations = [], isLoading } = useParticipantInvitationsQuery();
+  const respondMutation = useRespondInvitationMutation();
+  const invitation = invitations[0];
 
   const handleAccept = () => {
-    Alert.alert(
-      'Invitation Accepted',
-      `You joined ${FALLBACK_INVITATION.teamName}!`,
-      [{ text: 'OK', onPress: () => navigation.goBack() }]
+    if (!invitation) return;
+    respondMutation.mutate(
+      { teamId: invitation.id, accept: true },
+      {
+        onSuccess: () => {
+          Alert.alert(
+            'Invitation Accepted',
+            `You joined ${invitation.teamName}!`,
+            [{ text: 'OK', onPress: () => navigation.goBack() }]
+          );
+        },
+        onError: (err) => {
+          Alert.alert('Error', err instanceof Error ? err.message : 'Unable to accept invitation.');
+        },
+      }
     );
   };
 
   const handleDecline = () => {
-    Alert.alert('Declined', 'Invitation declined.', [
-      { text: 'OK', onPress: () => navigation.goBack() },
-    ]);
+    if (!invitation) return;
+    respondMutation.mutate(
+      { teamId: invitation.id, accept: false },
+      {
+        onSuccess: () => {
+          Alert.alert('Declined', 'Invitation declined.', [
+            { text: 'OK', onPress: () => navigation.goBack() },
+          ]);
+        },
+        onError: (err) => {
+          Alert.alert('Error', err instanceof Error ? err.message : 'Unable to decline invitation.');
+        },
+      }
+    );
   };
 
   return (
@@ -44,48 +72,65 @@ export const ParticipantTeamInvitationScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
-          <Text style={styles.heading}>{"You're Invited to Join a Team"}</Text>
-          <Text style={styles.bodyText}>
-            {FALLBACK_INVITATION.inviterName} (Team Lead) invited you to{' '}
-            {FALLBACK_INVITATION.teamName} for {FALLBACK_INVITATION.challengeTitle}.
-          </Text>
-        </View>
-
-        <View style={styles.teamCard}>
-          <View style={styles.topRow}>
-            <Text style={styles.teamName}>{FALLBACK_INVITATION.teamName}</Text>
-            <View style={styles.spotsBadge}>
-              <Text style={styles.spotsText}>
-                {FALLBACK_INVITATION.spotsLabel}
+        {isLoading ? (
+          <View style={styles.card}>
+            <Text style={styles.bodyText}>Loading invitations...</Text>
+          </View>
+        ) : !invitation ? (
+          <View style={styles.card}>
+            <Text style={styles.heading}>No Pending Invitations</Text>
+            <Text style={styles.bodyText}>
+              You have no pending team invitations right now.
+            </Text>
+          </View>
+        ) : (
+          <>
+            <View style={styles.card}>
+              <Text style={styles.heading}>{"You're Invited to Join a Team"}</Text>
+              <Text style={styles.bodyText}>
+                {invitation.inviterName} invited you to{' '}
+                {invitation.teamName} for {invitation.challengeTitle}.
               </Text>
             </View>
-          </View>
-          <Text style={styles.challengeLine}>
-            Challenge: {FALLBACK_INVITATION.challengeTitle}
-          </Text>
-          <Text style={styles.membersLine}>
-            {FALLBACK_INVITATION.membersSummary}
-          </Text>
-        </View>
 
-        <View style={styles.actionsRow}>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleDecline}
-            style={styles.declineBtn}
-          >
-            <Text style={styles.declineText}>Decline</Text>
-          </TouchableOpacity>
+            <View style={styles.teamCard}>
+              <View style={styles.topRow}>
+                <Text style={styles.teamName}>{invitation.teamName}</Text>
+                <View style={styles.spotsBadge}>
+                  <Text style={styles.spotsText}>
+                    {invitation.spotsLabel}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.challengeLine}>
+                Challenge: {invitation.challengeTitle}
+              </Text>
+              <Text style={styles.membersLine}>
+                {invitation.membersSummary}
+              </Text>
+            </View>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleAccept}
-            style={styles.acceptBtn}
-          >
-            <Text style={styles.acceptText}>Accept Invitation</Text>
-          </TouchableOpacity>
-        </View>
+            <View style={styles.actionsRow}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleDecline}
+                disabled={respondMutation.isPending}
+                style={styles.declineBtn}
+              >
+                <Text style={styles.declineText}>Decline</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleAccept}
+                disabled={respondMutation.isPending}
+                style={styles.acceptBtn}
+              >
+                <Text style={styles.acceptText}>Accept Invitation</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

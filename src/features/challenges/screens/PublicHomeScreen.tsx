@@ -16,44 +16,19 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Main'>;
 
 const categories = ['All', 'AI & Data', 'FinTech', 'Health'] as const;
 
-const featuredChallenges = [
-  {
-    id: 'ch-1',
-    category: 'AI & Data',
-    status: 'Published',
-    title: 'Smart Urban Mobility Optimizer',
-    meta: 'by TechVision Algeria · Deadline Dec 18, 2026',
-    reward: '250,000 DZD + Internship',
-    cta: 'View Details',
-  },
-  {
-    id: 'ch-2',
-    category: 'FinTech',
-    status: 'Published',
-    title: 'Instant QR Merchant Checkout SDK',
-    meta: 'by BaridiPay Lab · Deadline Jan 05, 2027',
-    reward: '400,000 DZD Prize',
-    cta: 'View Details',
-  },
-];
-
 export const PublicHomeScreen: React.FC<Props> = ({ navigation }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const { data } = useChallengesQuery({ category: selectedCategory, limit: 4 });
 
-  const visibleChallenges = data?.items?.length
-    ? data.items.map((item) => ({
-        id: item.id,
-        category: item.category,
-        status: item.status,
-        title: item.title,
-        meta: `by ${item.providerName} · Deadline ${item.deadline}`,
-        reward: item.reward,
-        cta: item.status === 'Closed' ? 'View Archive' : 'View Details',
-      }))
-    : selectedCategory === 'All'
-    ? featuredChallenges
-    : featuredChallenges.filter((c) => c.category === selectedCategory);
+  const visibleChallenges = (data?.items ?? []).map((item) => ({
+    id: item.id,
+    category: item.category,
+    status: item.status,
+    title: item.title,
+    meta: `by ${item.providerName} · Deadline ${item.deadline}`,
+    reward: item.reward,
+    cta: item.status === 'Closed' ? 'View Archive' : 'View Details',
+  }));
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#FFFFFF' }}>

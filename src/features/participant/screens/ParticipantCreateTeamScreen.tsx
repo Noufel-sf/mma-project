@@ -20,14 +20,10 @@ export const ParticipantCreateTeamScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const createTeamMutation = useCreateTeamMutation();
 
-  const [name, setName] = useState('Atlas Builders');
-  const [challengeTitle, setChallengeTitle] = useState(
-    'Smart Urban Mobility Optimizer'
-  );
-  const [capacity, setCapacity] = useState('4 Members Max');
-  const [bio, setBio] = useState(
-    'Looking for 1 Backend Go engineer & 1 ML specialist.'
-  );
+  const [name, setName] = useState('');
+  const [challengeTitle, setChallengeTitle] = useState('');
+  const [capacity, setCapacity] = useState('');
+  const [bio, setBio] = useState('');
 
   const handleCreate = async () => {
     const created = await createTeamMutation.mutateAsync({

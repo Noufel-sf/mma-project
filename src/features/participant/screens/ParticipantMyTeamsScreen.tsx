@@ -13,7 +13,7 @@ import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import {
-  FALLBACK_INVITATION,
+  useParticipantInvitationsQuery,
   useParticipantTeamsQuery,
 } from '@/hooks/queries/useParticipantQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -21,6 +21,8 @@ import { RootStackParamList } from '@/navigation/types';
 export const ParticipantMyTeamsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { data: teams = [] } = useParticipantTeamsQuery();
+  const { data: invitations = [] } = useParticipantInvitationsQuery();
+  const pendingInvitation = invitations[0];
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
@@ -64,22 +66,23 @@ export const ParticipantMyTeamsScreen: React.FC = () => {
           </TouchableOpacity>
         ))}
 
-        {/* Pending Invitation Card */}
-        <View style={styles.inviteCard}>
-          <Text style={styles.inviteTitle}>
-            Pending Invitation · {FALLBACK_INVITATION.teamName}
-          </Text>
-          <Text style={styles.inviteBody}>
-            {FALLBACK_INVITATION.inviterName} invited you to join for FinTech Challenge.
-          </Text>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => navigation.navigate('ParticipantTeamInvitation')}
-            style={styles.ghostButton}
-          >
-            <Text style={styles.ghostButtonText}>Review Invitation</Text>
-          </TouchableOpacity>
-        </View>
+        {pendingInvitation ? (
+          <View style={styles.inviteCard}>
+            <Text style={styles.inviteTitle}>
+              Pending Invitation · {pendingInvitation.teamName}
+            </Text>
+            <Text style={styles.inviteBody}>
+              {pendingInvitation.inviterName} invited you to join {pendingInvitation.challengeTitle}.
+            </Text>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('ParticipantTeamInvitation')}
+              style={styles.ghostButton}
+            >
+              <Text style={styles.ghostButtonText}>Review Invitation</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

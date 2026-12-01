@@ -69,7 +69,7 @@ export const ParticipantHomeScreen: React.FC = () => {
             onPress={() => navigation.navigate('ParticipantMyParticipations')}
             style={styles.kpiCard}
           >
-            <Text style={styles.kpiValue}>{home?.joinedCount ?? 3}</Text>
+            <Text style={styles.kpiValue}>{home?.joinedCount ?? 0}</Text>
             <Text style={styles.kpiLabel}>Joined Challenges</Text>
           </TouchableOpacity>
 
@@ -78,112 +78,116 @@ export const ParticipantHomeScreen: React.FC = () => {
             onPress={() => navigation.navigate('ParticipantEvaluationResult', {})}
             style={styles.kpiCard}
           >
-            <Text style={styles.kpiValue}>{home?.bestScore ?? '92/100'}</Text>
+            <Text style={styles.kpiValue}>{home?.bestScore ?? '--'}</Text>
             <Text style={styles.kpiLabel}>Best Eval Score</Text>
           </TouchableOpacity>
         </View>
 
         {/* Upcoming Deadline Card */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() =>
-            navigation.navigate('ParticipantSubmitSolution', {
-              challengeId: challenge?.id ?? 'ch-1',
-            })
-          }
-          style={styles.card}
-        >
-          <Text style={styles.deadlineTitle}>
-            {home?.upcomingDeadlineTitle ?? 'Upcoming Deadline · 3 days left'}
-          </Text>
-          <Text style={styles.cardSub}>
-            {home?.upcomingDeadlineDesc ??
-              'Smart Urban Mobility Optimizer — Team Atlas Builders draft is 80% complete.'}
-          </Text>
-        </TouchableOpacity>
+        {challenge ? (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate('ParticipantSubmitSolution', {
+                challengeId: challenge.id,
+              })
+            }
+            style={styles.card}
+          >
+            <Text style={styles.deadlineTitle}>
+              {home?.upcomingDeadlineTitle ?? `Deadline · ${challenge.deadline}`}
+            </Text>
+            <Text style={styles.cardSub}>
+              {home?.upcomingDeadlineDesc ?? challenge.title}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* Team Card */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() =>
-            navigation.navigate('ParticipantTeamDetails', {
-              teamId: home?.featuredTeam.id ?? 'team-1',
-            })
-          }
-          style={styles.card}
-        >
-          <View style={styles.teamTop}>
-            <Text style={styles.cardTitle}>
-              {home?.featuredTeam.name ?? 'Atlas Builders'}
-            </Text>
-            <View style={styles.roleBadge}>
-              <Text style={styles.roleBadgeText}>
-                {home?.featuredTeam.role ?? 'Team Lead'}
-              </Text>
+        {home?.featuredTeam ? (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate('ParticipantTeamDetails', {
+                teamId: home.featuredTeam!.id,
+              })
+            }
+            style={styles.card}
+          >
+            <View style={styles.teamTop}>
+              <Text style={styles.cardTitle}>{home.featuredTeam.name}</Text>
+              <View style={styles.roleBadge}>
+                <Text style={styles.roleBadgeText}>{home.featuredTeam.role}</Text>
+              </View>
             </View>
-          </View>
-          <Text style={styles.teamChallenge}>
-            {home?.featuredTeam.challengeTitle ??
-              'Challenge: Smart Urban Mobility Optimizer'}
-          </Text>
-          <Text style={styles.teamMembers}>
-            {home?.featuredTeam.membersSummary ??
-              '4 Members · Submission Draft Ready'}
-          </Text>
-        </TouchableOpacity>
+            <Text style={styles.teamChallenge}>
+              {home.featuredTeam.challengeTitle}
+            </Text>
+            <Text style={styles.teamMembers}>
+              {home.featuredTeam.membersSummary}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => navigation.navigate('ParticipantCreateTeam')}
+            style={styles.card}
+          >
+            <Text style={styles.cardTitle}>No Team Yet</Text>
+            <Text style={styles.cardSub}>
+              Create or join a team to collaborate on challenges.
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {/* New Team Invitation Card */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => navigation.navigate('ParticipantTeamInvitation')}
-          style={styles.inviteCard}
-        >
-          <Text style={styles.inviteTitle}>
-            New Team Invitation · {home?.featuredTeam.name ?? 'Atlas Builders'}
-          </Text>
-          <Text style={styles.cardSub}>
-            Invited to join as UI/UX & Frontend Lead for Smart Urban Mobility.
-          </Text>
-        </TouchableOpacity>
+        {home?.pendingInvitation ? (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => navigation.navigate('ParticipantTeamInvitation')}
+            style={styles.inviteCard}
+          >
+            <Text style={styles.inviteTitle}>
+              New Team Invitation · {home.pendingInvitation.teamName}
+            </Text>
+            <Text style={styles.cardSub}>
+              {home.pendingInvitation.inviterName} invited you to{' '}
+              {home.pendingInvitation.challengeTitle}.
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* Featured Challenge Card */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() =>
-            navigation.navigate('ParticipantChallengeDetails', {
-              challengeId: challenge?.id ?? 'ch-1',
-            })
-          }
-          style={styles.card}
-        >
-          <View style={styles.metaRow}>
-            <View style={styles.roleBadge}>
-              <Text style={styles.roleBadgeText}>
-                {challenge?.category ?? 'AI & Data'}
-              </Text>
+        {challenge ? (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() =>
+              navigation.navigate('ParticipantChallengeDetails', {
+                challengeId: challenge.id,
+              })
+            }
+            style={styles.card}
+          >
+            <View style={styles.metaRow}>
+              <View style={styles.roleBadge}>
+                <Text style={styles.roleBadgeText}>{challenge.category}</Text>
+              </View>
+              <View style={styles.publishedBadge}>
+                <Text style={styles.publishedText}>{challenge.status}</Text>
+              </View>
             </View>
-            <View style={styles.publishedBadge}>
-              <Text style={styles.publishedText}>
-                {challenge?.status ?? 'Published'}
-              </Text>
-            </View>
-          </View>
-          <Text style={styles.cardTitle}>
-            {challenge?.title ?? 'Smart Urban Mobility Optimizer'}
-          </Text>
-          <Text style={styles.cardSub}>
-            by {challenge?.providerName ?? 'TechVision Solutions'} · Deadline{' '}
-            {challenge?.deadline ?? 'Dec 18, 2026'}
-          </Text>
-          <View style={styles.challengeFooter}>
-            <Text style={styles.rewardText}>
-              {challenge?.reward ?? '250,000 DZD + Internship'}
+            <Text style={styles.cardTitle}>{challenge.title}</Text>
+            <Text style={styles.cardSub}>
+              by {challenge.providerName} · Deadline {challenge.deadline}
             </Text>
-            <View style={styles.ctaPill}>
-              <Text style={styles.ctaPillText}>View Details</Text>
+            <View style={styles.challengeFooter}>
+              <Text style={styles.rewardText}>{challenge.reward}</Text>
+              <View style={styles.ctaPill}>
+                <Text style={styles.ctaPillText}>View Details</Text>
+              </View>
             </View>
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

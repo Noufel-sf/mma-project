@@ -53,16 +53,15 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const setToggleB = (value: boolean) =>
     updateSettings.mutate({ teamInvitations: value });
 
-  const fullName = user?.fullName || (isProvider ? 'TechVision Solutions' : 'Amina Benali');
-  const initials = isProvider
-    ? 'TV'
-    : fullName
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-  const email = user?.email || (isProvider ? 'contact@techvision.dz' : 'amina.benali@point43.dz');
+  const fullName = user?.fullName || 'Account';
+  const initials = fullName
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase() || 'U';
+  const email = user?.email || '';
   const roleLabel = isProvider ? 'Challenge Provider' : 'Solution Seeker';
 
   const handleLogout = () => {

@@ -33,12 +33,8 @@ export const ParticipantReportComplaintScreen: React.FC = () => {
 
   const [category, setCategory] =
     useState<ParticipantReportItem['category']>('Scoring Dispute');
-  const [targetChallenge, setTargetChallenge] = useState(
-    'Challenge #CH-184 · Instant QR Merchant SDK'
-  );
-  const [details, setDetails] = useState(
-    'Evaluation omitted benchmark metrics in Section 3; requesting independent review by Admin.'
-  );
+  const [targetChallenge, setTargetChallenge] = useState('');
+  const [details, setDetails] = useState('');
 
   const handleSubmit = async () => {
     if (!targetChallenge.trim() || !details.trim()) {

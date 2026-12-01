@@ -87,25 +87,39 @@ export interface AdminNotificationItem {
 
 export const adminService = {
   async getDashboard(): Promise<AdminDashboardData> {
-    const activity = await apiClient.get<ActivitySummary>(ENDPOINTS.ADMIN.ACTIVITY);
+    const [activity, payments] = await Promise.all([
+      apiClient.get<ActivitySummary>(ENDPOINTS.ADMIN.ACTIVITY),
+      apiClient.get<ChallengePayment[]>(ENDPOINTS.ADMIN.PAYMENTS).catch(() => [] as ChallengePayment[]),
+    ]);
+    const paymentList = Array.isArray(payments) ? payments : [];
+    const totalAmount = paymentList.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const currency = paymentList[0]?.currency || 'DZD';
+
+    const monthCounts = new Map<string, number>();
+    paymentList.forEach((p) => {
+      const month = p.paidAt ? p.paidAt.slice(0, 7) : 'N/A';
+      monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
+    });
+    const maxCount = Math.max(1, ...Array.from(monthCounts.values()));
+    const chartBars = Array.from(monthCounts.entries())
+      .slice(-6)
+      .map(([month, count]) => ({
+        month,
+        growthHeight: Math.round((count / maxCount) * 90),
+        orderHeight: Math.round((count / maxCount) * 70),
+      }));
+
     return {
-      totalRevenues: `${(activity.totalPayments * 15000).toLocaleString()} DZD`,
-      netProfits: `${(activity.totalPayments * 15000).toLocaleString()} DZD`,
+      totalRevenues: `${totalAmount.toLocaleString()} ${currency}`,
+      netProfits: `${totalAmount.toLocaleString()} ${currency}`,
       totalOrders: String(activity.totalPayments),
-      paymentSuccess: '99.1%',
+      paymentSuccess: activity.totalPayments > 0 ? '100%' : '0%',
       totalUsers: String(activity.totalUsers),
       openReports: `${activity.openReports} Open`,
-      momGrowth: '+18.4% MoM',
+      momGrowth: `${activity.publishedChallenges} Published`,
       pendingProvidersCount: activity.pendingReviewChallenges,
       openReportsCount: activity.openReports,
-      chartBars: [
-        { month: 'Jun', growthHeight: 42, orderHeight: 28 },
-        { month: 'Jul', growthHeight: 54, orderHeight: 38 },
-        { month: 'Aug', growthHeight: 48, orderHeight: 35 },
-        { month: 'Sep', growthHeight: 68, orderHeight: 50 },
-        { month: 'Oct', growthHeight: 80, orderHeight: 62 },
-        { month: 'Nov', growthHeight: 94, orderHeight: 74 },
-      ],
+      chartBars,
     };
   },
 
