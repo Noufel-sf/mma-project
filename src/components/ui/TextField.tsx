@@ -29,6 +29,11 @@ export const TextField: React.FC<TextFieldProps> = ({
 
   return (
     <View className={`w-full ${containerClassName}`}>
+      {label ? (
+        <Text className="text-[13px] font-semibold text-[#374151] mb-1.5 ml-1">
+          {label}
+        </Text>
+      ) : null}
       <View
         className={`w-full bg-white rounded-[24px] px-[22px] flex-row justify-between ${
           tall ? 'h-[97px] items-start py-[12px]' : 'h-[60px] items-center'
