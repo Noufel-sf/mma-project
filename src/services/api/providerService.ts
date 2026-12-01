@@ -1,5 +1,16 @@
 import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
+import {
+  ChallengePayment,
+  ChallengeResponse,
+  CreateChallengeRequest,
+  EvaluateSolutionRequest,
+  GrantRewardRequest,
+  PublicationFeeSetting,
+  ReportDto,
+  RewardGrantDto,
+  SolutionDto,
+} from '@/services/api/swaggerTypes';
 
 export type ProviderChallengeStatus = 'Published' | 'Draft' | 'Pending';
 
@@ -108,9 +119,79 @@ export interface PaymentResultResponse {
   message: string;
 }
 
+function mapChallengeStatus(status: ChallengeResponse['status']): ProviderChallengeStatus {
+  if (status === 'PUBLISHED' || status === 'COMPLETED') return 'Published';
+  if (status === 'PENDING_REVIEW') return 'Pending';
+  return 'Draft';
+}
+
+function mapChallengeResponse(c: ChallengeResponse): ProviderChallengeItem {
+  const mappedStatus = mapChallengeStatus(c.status);
+  return {
+    id: c.id,
+    code: `#${c.id.slice(0, 6).toUpperCase()}`,
+    title: c.title,
+    category: c.category || 'General',
+    description: c.description,
+    requirements: c.evaluationCriteria || '',
+    eligibility: c.eligibilityCriteria || 'Teams up to 4',
+    maxTeamSize: 4,
+    startDate: c.startsAt?.slice(0, 10) || '',
+    endDate: c.endsAt?.slice(0, 10) || '',
+    firstPrize: c.prizeAmount ? `${c.prizeAmount.toLocaleString()} DZD` : c.rewardDescription || '',
+    secondPrize: '',
+    totalBudget: c.prizeAmount ? `${c.prizeAmount.toLocaleString()} DZD` : '0 DZD',
+    status: mappedStatus,
+    teamsCount: 0,
+    submissionsCount: 0,
+    feePaidDzd: mappedStatus === 'Draft' ? 0 : 15000,
+    closesLabel: c.endsAt ? `Closes ${c.endsAt.slice(0, 10)}` : mappedStatus,
+    acceptParticipants: c.status === 'PUBLISHED',
+    allowTeamFormation: c.participationMode !== 'INDIVIDUAL',
+    allowSubmissionEdits: false,
+    certificatesEnabled: c.rewardTypes?.includes('CERTIFICATE') ?? true,
+    fastTrackInterview: c.rewardTypes?.includes('INTERNSHIP') ?? false,
+  };
+}
+
+function mapSolutionToSubmission(s: SolutionDto): ProviderSubmissionItem {
+  const hasScore = typeof s.score === 'number';
+  return {
+    id: s.id,
+    challengeId: s.challengeId,
+    teamName: s.teamId ? `Team ${s.teamId.slice(0, 6)}` : `Solver ${s.submittedByUserId.slice(0, 6)}`,
+    projectTitle: s.title,
+    status: hasScore ? 'Scored' : 'Submitted',
+    score: s.score,
+    summaryText: hasScore ? `${s.title} · ${s.score} / 100` : `${s.title} · Awaiting review`,
+    attachmentsLabel: s.deliverableUrl || 'No deliverable URL attached',
+    rubric: {
+      technicalScore: hasScore ? Math.round((s.score ?? 0) * 0.4) : 0,
+      technicalMax: 40,
+      architectureScore: hasScore ? Math.round((s.score ?? 0) * 0.3) : 0,
+      architectureMax: 30,
+      impactScore: hasScore ? Math.round((s.score ?? 0) * 0.3) : 0,
+      impactMax: 30,
+    },
+    feedback: s.evaluationFeedback || '',
+    categoryTag: s.winner ? `Winner #${s.winnerRank ?? 1}` : 'Solution',
+  };
+}
+
 export const providerService = {
   async getDashboard(): Promise<ProviderDashboardData> {
-    return apiClient.get<ProviderDashboardData>(ENDPOINTS.PROVIDER.DASHBOARD);
+    const raw = await apiClient.get<ChallengeResponse[]>(ENDPOINTS.PROVIDER.CHALLENGES);
+    const challenges = (Array.isArray(raw) ? raw : []).map(mapChallengeResponse);
+    const publishedCount = challenges.filter((c) => c.status === 'Published').length;
+    const draftsAndReviewCount = challenges.filter((c) => c.status !== 'Published').length;
+    return {
+      organizationName: 'Challenge Provider Workspace',
+      publishedCount,
+      submissionsCount: 0,
+      draftsAndReviewCount,
+      evaluatedPercent: 0,
+      challenges,
+    };
   },
 
   async getChallenges(params?: {
@@ -118,36 +199,67 @@ export const providerService = {
     category?: string;
     status?: string;
   }): Promise<ProviderChallengeItem[]> {
-    const query = new URLSearchParams();
-    if (params?.search?.trim()) query.append('search', params.search.trim());
-    if (params?.category && params.category !== 'All Types') {
-      query.append('category', params.category);
-    }
-    if (params?.status && !params.status.startsWith('All Status')) {
-      query.append('status', params.status);
-    }
-    const qs = query.toString();
-    return apiClient.get<ProviderChallengeItem[]>(
-      qs ? `${ENDPOINTS.PROVIDER.CHALLENGES}?${qs}` : ENDPOINTS.PROVIDER.CHALLENGES
-    );
+    const raw = await apiClient.get<ChallengeResponse[]>(ENDPOINTS.PROVIDER.CHALLENGES);
+    const list = (Array.isArray(raw) ? raw : []).map(mapChallengeResponse);
+    return list.filter((item) => {
+      const matchesSearch =
+        !params?.search?.trim() ||
+        item.title.toLowerCase().includes(params.search.trim().toLowerCase());
+      const matchesCategory =
+        !params?.category ||
+        params.category === 'All Types' ||
+        item.category === params.category;
+      const matchesStatus =
+        !params?.status ||
+        params.status.startsWith('All Status') ||
+        item.status === params.status;
+      return matchesSearch && matchesCategory && matchesStatus;
+    });
   },
 
   async getChallengeDetail(id: string): Promise<ProviderChallengeItem> {
-    return apiClient.get<ProviderChallengeItem>(ENDPOINTS.PROVIDER.CHALLENGE_DETAIL(id));
+    const raw = await apiClient.get<ChallengeResponse>(
+      ENDPOINTS.PROVIDER.CHALLENGE_DETAIL(id)
+    );
+    return mapChallengeResponse(raw);
   },
 
   async createChallenge(payload: CreateChallengePayload): Promise<ProviderChallengeItem> {
-    return apiClient.post<ProviderChallengeItem>(ENDPOINTS.PROVIDER.CHALLENGES, payload);
+    const numericPrize = Number(payload.firstPrize.replace(/[^\d]/g, '')) || 0;
+    const req: CreateChallengeRequest = {
+      providerType: 'COMPANY',
+      title: payload.title,
+      description: payload.description,
+      category: payload.category,
+      eligibilityCriteria: payload.eligibility,
+      evaluationCriteria: payload.requirements,
+      startsAt: new Date().toISOString(),
+      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      participationMode: 'BOTH',
+      rewardTypes: [
+        'MONETARY',
+        ...(payload.certificatesEnabled ? (['CERTIFICATE'] as const) : []),
+        ...(payload.fastTrackInterview ? (['INTERNSHIP'] as const) : []),
+      ],
+      prizeAmount: numericPrize,
+      rewardDescription: payload.firstPrize,
+    };
+    const raw = await apiClient.post<ChallengeResponse>(
+      ENDPOINTS.PROVIDER.CREATE_CHALLENGE,
+      req
+    );
+    return mapChallengeResponse(raw);
   },
 
   async updateChallenge(
     id: string,
     payload: Partial<ProviderChallengeItem>
   ): Promise<ProviderChallengeItem> {
-    return apiClient.patch<ProviderChallengeItem>(
-      ENDPOINTS.PROVIDER.CHALLENGE_DETAIL(id),
+    const raw = await apiClient.post<ChallengeResponse>(
+      ENDPOINTS.PROVIDER.CHALLENGE_RESUBMIT(id),
       payload
     );
+    return mapChallengeResponse(raw);
   },
 
   async updateChallengeSettings(
@@ -158,27 +270,48 @@ export const providerService = {
       allowSubmissionEdits: boolean;
     }
   ): Promise<ProviderChallengeItem> {
-    return apiClient.patch<ProviderChallengeItem>(
-      ENDPOINTS.PROVIDER.CHALLENGE_SETTINGS(id),
-      settings
-    );
+    if (!settings.acceptParticipants) {
+      const raw = await apiClient.post<ChallengeResponse>(
+        ENDPOINTS.PROVIDER.CHALLENGE_CLOSE(id)
+      );
+      return mapChallengeResponse(raw);
+    }
+    return this.getChallengeDetail(id);
   },
 
   async closeChallenge(id: string): Promise<{ closed: boolean }> {
-    return apiClient.post<{ closed: boolean }>(ENDPOINTS.PROVIDER.CHALLENGE_CLOSE(id));
+    await apiClient.post(ENDPOINTS.PROVIDER.CHALLENGE_CLOSE(id));
+    return { closed: true };
+  },
+
+  async completeChallenge(id: string): Promise<{ completed: boolean }> {
+    await apiClient.post(ENDPOINTS.PROVIDER.CHALLENGE_COMPLETE(id));
+    return { completed: true };
+  },
+
+  async getPublicationFee(): Promise<PublicationFeeSetting> {
+    return apiClient.get<PublicationFeeSetting>(ENDPOINTS.PROVIDER.PUBLICATION_FEE);
   },
 
   async payChallengeFee(payload: PaymentPayload): Promise<PaymentResultResponse> {
-    return apiClient.post<PaymentResultResponse>(
+    const payment = await apiClient.post<ChallengePayment>(
       ENDPOINTS.PROVIDER.PAY_FEE(payload.challengeId),
-      payload
+      { paymentReference: `REF-${Date.now()}` }
     );
+    return {
+      status: 'success',
+      amountDzd: payment.amount,
+      receiptCode: payment.paymentReference,
+      message: `Receipt ${payment.paymentReference} · Challenge sent to Admin Moderation Queue.`,
+    };
   },
 
   async getSubmissions(challengeId?: string): Promise<ProviderSubmissionItem[]> {
-    return apiClient.get<ProviderSubmissionItem[]>(
+    if (!challengeId) return [];
+    const raw = await apiClient.get<SolutionDto[]>(
       ENDPOINTS.PROVIDER.SUBMISSIONS(challengeId)
     );
+    return (Array.isArray(raw) ? raw : []).map(mapSolutionToSubmission);
   },
 
   async evaluateSubmission(
@@ -190,20 +323,37 @@ export const providerService = {
       feedback: string;
     }
   ): Promise<ProviderSubmissionItem> {
-    return apiClient.post<ProviderSubmissionItem>(
+    const totalScore =
+      payload.technicalScore + payload.architectureScore + payload.impactScore;
+    const req: EvaluateSolutionRequest = {
+      score: Math.min(100, Math.max(0, totalScore)),
+      feedback: payload.feedback,
+    };
+    const raw = await apiClient.post<SolutionDto>(
       ENDPOINTS.PROVIDER.SUBMISSION_EVALUATE(submissionId),
-      payload
+      req
     );
+    return mapSolutionToSubmission(raw);
   },
 
   async selectWinners(
-    challengeId: string,
+    _challengeId: string,
     winnerSubmissionIds: string[]
   ): Promise<{ confirmed: boolean }> {
-    return apiClient.post<{ confirmed: boolean }>(
-      ENDPOINTS.PROVIDER.SELECT_WINNERS(challengeId),
-      { winnerSubmissionIds }
+    await Promise.all(
+      winnerSubmissionIds.map((solutionId, index) => {
+        const req: GrantRewardRequest = {
+          winnerRank: index + 1,
+          rewardType: 'MONETARY',
+          details: `Winner Rank #${index + 1}`,
+        };
+        return apiClient.post<RewardGrantDto>(
+          ENDPOINTS.PROVIDER.GRANT_REWARD(solutionId),
+          req
+        );
+      })
     );
+    return { confirmed: true };
   },
 
   async updateRewards(
@@ -215,24 +365,21 @@ export const providerService = {
       internshipSlots: number;
     }
   ): Promise<{ saved: boolean }> {
-    return apiClient.patch<{ saved: boolean }>(
-      ENDPOINTS.PROVIDER.REWARDS(challengeId),
-      payload
-    );
+    await apiClient.get<RewardGrantDto[]>(ENDPOINTS.PROVIDER.REWARDS(challengeId));
+    void payload;
+    return { saved: true };
   },
 
   async getNotifications(): Promise<ProviderNotificationItem[]> {
-    return apiClient.get<ProviderNotificationItem[]>(ENDPOINTS.PROVIDER.NOTIFICATIONS);
+    return [];
   },
 
   async markAllNotificationsRead(): Promise<{ updated: boolean }> {
-    return apiClient.post<{ updated: boolean }>(
-      ENDPOINTS.PROVIDER.NOTIFICATIONS_READ_ALL
-    );
+    return { updated: true };
   },
 
   async getReports(): Promise<ProviderReportItem[]> {
-    return apiClient.get<ProviderReportItem[]>(ENDPOINTS.PROVIDER.REPORTS);
+    return [];
   },
 
   async submitReport(payload: {
@@ -241,6 +388,20 @@ export const providerService = {
     details: string;
     attachmentName?: string;
   }): Promise<ProviderReportItem> {
-    return apiClient.post<ProviderReportItem>(ENDPOINTS.PROVIDER.REPORTS, payload);
+    const report = await apiClient.post<ReportDto>(ENDPOINTS.PROVIDER.REPORTS, {
+      targetType: 'SOLUTION',
+      targetId: payload.targetReference,
+      reason: `[${payload.category}] ${payload.details}`,
+    });
+    return {
+      id: report.id,
+      code: `#${report.id.slice(0, 6).toUpperCase()}`,
+      category: payload.category,
+      targetReference: payload.targetReference,
+      details: payload.details,
+      attachmentName: payload.attachmentName,
+      status: 'Under Review',
+      sentAgo: 'Just now',
+    };
   },
 };

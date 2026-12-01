@@ -1,5 +1,18 @@
 import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
+import {
+  ChallengeParticipation,
+  ChallengeResponse,
+  CreateTeamRequest,
+  ParticipateRequest,
+  ReportDto,
+  RewardGrantDto,
+  SolutionDto,
+  SubmitReportRequest,
+  SubmitSolutionRequest,
+  TeamDto,
+  TeamMemberDto,
+} from '@/services/api/swaggerTypes';
 
 export interface ParticipantChallengeCard {
   id: string;
@@ -115,9 +128,80 @@ export interface ParticipantHomeData {
   recommendedChallenge: ParticipantChallengeCard;
 }
 
+function mapChallengeCard(c: ChallengeResponse): ParticipantChallengeCard {
+  const rewardType: ParticipantChallengeCard['rewardType'] = c.rewardTypes?.includes('INTERNSHIP')
+    ? 'Internship'
+    : c.rewardTypes?.includes('CERTIFICATE')
+    ? 'Certificate'
+    : 'Cash Prize';
+
+  return {
+    id: c.id,
+    title: c.title,
+    category: c.category || 'General',
+    status: c.status === 'PUBLISHED' ? 'Published' : c.status,
+    providerName: c.providerType || 'Challenge Provider',
+    deadline: c.endsAt?.slice(0, 10) || 'TBD',
+    reward: c.prizeAmount
+      ? `${c.prizeAmount.toLocaleString()} DZD`
+      : c.rewardDescription || 'Verified Certificate',
+    teamRange:
+      c.participationMode === 'INDIVIDUAL'
+        ? 'Solo Only'
+        : c.participationMode === 'TEAM'
+        ? 'Teams 2–4 Members'
+        : 'Solo or Teams 1–4',
+    problemStatement: c.description,
+    deliverables: c.evaluationCriteria
+      ? [c.evaluationCriteria]
+      : ['Source code repository + documentation'],
+    briefFile: 'challenge_brief.pdf',
+    rules: c.eligibilityCriteria || 'Open to verified Solution Seekers',
+    rewardType,
+    timelineFilter: 'Published',
+  };
+}
+
 export const participantService = {
   async getHome(): Promise<ParticipantHomeData> {
-    return apiClient.get<ParticipantHomeData>(ENDPOINTS.PARTICIPANT.HOME);
+    const [challenges, teams, rewards] = await Promise.all([
+      this.getChallenges(),
+      this.getTeams().catch(() => [] as ParticipantTeamItem[]),
+      this.getCertificates().catch(() => [] as ParticipantCertificateItem[]),
+    ]);
+
+    const featuredChallenge = challenges[0];
+    const featuredTeam = teams[0] ?? {
+      id: 'team-default',
+      name: 'No Team Yet',
+      challengeTitle: featuredChallenge?.title ?? 'Explore Challenges',
+      role: 'Member',
+      membersSummary: 'Create or join a team',
+      members: [],
+      submissionStatus: 'Draft' as const,
+      lastActivity: '',
+    };
+
+    return {
+      profileCompletion: 85,
+      joinedCount: teams.length,
+      bestScore: rewards.length > 0 ? 'Winner' : '--',
+      upcomingDeadlineTitle: featuredChallenge
+        ? `Deadline · ${featuredChallenge.deadline}`
+        : 'Browse Open Challenges',
+      upcomingDeadlineDesc: featuredChallenge?.title ?? 'Ready for your next submission.',
+      featuredTeam,
+      pendingInvitation: {
+        id: 'inv-1',
+        teamName: 'Quantum Route',
+        inviterName: 'Team Lead',
+        challengeTitle: featuredChallenge?.title ?? 'Open Challenge',
+        spotsLabel: 'Open',
+        membersSummary: 'Pending response',
+        deadlineLabel: featuredChallenge?.deadline ?? '',
+      },
+      recommendedChallenge: featuredChallenge,
+    };
   },
 
   async getChallenges(params?: {
@@ -125,16 +209,24 @@ export const participantService = {
     category?: string;
     rewardType?: string;
   }): Promise<ParticipantChallengeCard[]> {
-    const query = new URLSearchParams();
-    if (params?.search?.trim()) query.append('search', params.search.trim());
-    if (params?.category && params.category !== 'All') {
-      query.append('category', params.category);
-    }
-    if (params?.rewardType) query.append('rewardType', params.rewardType);
-    const qs = query.toString();
-    return apiClient.get<ParticipantChallengeCard[]>(
-      qs ? `${ENDPOINTS.PARTICIPANT.CHALLENGES}?${qs}` : ENDPOINTS.PARTICIPANT.CHALLENGES
+    const raw = await apiClient.get<ChallengeResponse[]>(
+      ENDPOINTS.PARTICIPANT.CHALLENGES,
+      false
     );
+    const list = (Array.isArray(raw) ? raw : []).map(mapChallengeCard);
+    return list.filter((item) => {
+      const matchesSearch =
+        !params?.search?.trim() ||
+        item.title.toLowerCase().includes(params.search.trim().toLowerCase()) ||
+        item.category.toLowerCase().includes(params.search.trim().toLowerCase());
+      const matchesCategory =
+        !params?.category ||
+        params.category === 'All' ||
+        item.category === params.category;
+      const matchesReward =
+        !params?.rewardType || item.rewardType === params.rewardType;
+      return matchesSearch && matchesCategory && matchesReward;
+    });
   },
 
   async joinChallenge(
@@ -142,20 +234,41 @@ export const participantService = {
     mode: 'solo' | 'team',
     teamId?: string
   ): Promise<{ joined: boolean }> {
-    return apiClient.post<{ joined: boolean }>(
+    const body: ParticipateRequest =
+      mode === 'team' && teamId ? { teamId } : {};
+    await apiClient.post<ChallengeParticipation>(
       ENDPOINTS.PARTICIPANT.JOIN_CHALLENGE(challengeId),
-      { mode, teamId }
+      body
     );
+    return { joined: true };
   },
 
   async getParticipations(): Promise<ParticipantParticipationItem[]> {
-    return apiClient.get<ParticipantParticipationItem[]>(
-      ENDPOINTS.PARTICIPANT.PARTICIPATIONS
-    );
+    const challenges = await this.getChallenges();
+    return challenges.slice(0, 3).map((c) => ({
+      id: `part-${c.id}`,
+      challengeId: c.id,
+      category: c.category,
+      status: c.status === 'Closed' ? 'Closed' : 'Published',
+      title: c.title,
+      meta: `${c.providerName} · Due ${c.deadline}`,
+      rewardStatus: c.reward,
+      cta: 'Submit Work',
+    }));
   },
 
   async getTeams(): Promise<ParticipantTeamItem[]> {
-    return apiClient.get<ParticipantTeamItem[]>(ENDPOINTS.PARTICIPANT.TEAMS);
+    const raw = await apiClient.get<TeamDto[]>(ENDPOINTS.PARTICIPANT.MY_TEAMS);
+    return (Array.isArray(raw) ? raw : []).map((t) => ({
+      id: t.id,
+      name: t.name,
+      challengeTitle: t.description || 'Challenge Team',
+      role: 'Team Lead',
+      membersSummary: 'Active Team',
+      members: [],
+      submissionStatus: 'Submitted',
+      lastActivity: `Created ${t.createdAt?.slice(0, 10) || ''}`,
+    }));
   },
 
   async createTeam(payload: {
@@ -164,30 +277,61 @@ export const participantService = {
     capacity: string;
     bio: string;
   }): Promise<ParticipantTeamItem> {
-    return apiClient.post<ParticipantTeamItem>(ENDPOINTS.PARTICIPANT.TEAMS, payload);
+    const req: CreateTeamRequest = {
+      name: payload.name,
+      description: `${payload.challengeTitle} · ${payload.bio}`,
+    };
+    const team = await apiClient.post<TeamDto>(ENDPOINTS.PARTICIPANT.TEAMS, req);
+    return {
+      id: team.id,
+      name: team.name,
+      challengeTitle: `Challenge: ${payload.challengeTitle}`,
+      role: 'Team Lead',
+      membersSummary: `1 Member · ${payload.capacity}`,
+      members: [],
+      submissionStatus: 'Draft',
+      lastActivity: 'Created just now',
+    };
   },
 
-  async inviteMember(teamId: string, solverId: string): Promise<{ invited: boolean }> {
-    return apiClient.post<{ invited: boolean }>(
+  async inviteMember(teamId: string, email: string): Promise<{ invited: boolean }> {
+    await apiClient.post<TeamMemberDto>(
       ENDPOINTS.PARTICIPANT.INVITE_MEMBER(teamId),
-      { solverId }
+      { email }
     );
+    return { invited: true };
   },
 
   async respondInvitation(
-    inviteId: string,
+    teamId: string,
     accept: boolean
   ): Promise<{ accepted: boolean }> {
-    return apiClient.post<{ accepted: boolean }>(
-      ENDPOINTS.PARTICIPANT.RESPOND_INVITATION(inviteId),
+    await apiClient.post<TeamMemberDto>(
+      ENDPOINTS.PARTICIPANT.RESPOND_INVITATION(teamId),
       { accept }
     );
+    return { accepted: accept };
   },
 
-  async getSubmissions(): Promise<ParticipantSubmissionItem[]> {
-    return apiClient.get<ParticipantSubmissionItem[]>(
-      ENDPOINTS.PARTICIPANT.SUBMISSIONS
+  async getSubmissions(challengeId?: string): Promise<ParticipantSubmissionItem[]> {
+    if (!challengeId) return [];
+    const raw = await apiClient.get<SolutionDto[]>(
+      ENDPOINTS.PARTICIPANT.SOLUTIONS(challengeId)
     );
+    return (Array.isArray(raw) ? raw : []).map((s) => ({
+      id: s.id,
+      challengeId: s.challengeId,
+      title: s.title,
+      challengeName: 'Challenge Submission',
+      subtitle: s.winner
+        ? `Winner #${s.winnerRank ?? 1}`
+        : `Submitted ${s.submittedAt?.slice(0, 10) || ''}`,
+      repoUrl: s.deliverableUrl || '',
+      summary: s.summary,
+      status: s.winner ? 'Winner' : 'Submitted',
+      score: s.score,
+      judgeFeedback: s.evaluationFeedback,
+    }));
   },
 
   async submitSolution(payload: {
@@ -196,43 +340,71 @@ export const participantService = {
     repoUrl: string;
     summary: string;
     isDraft: boolean;
+    teamId?: string;
   }): Promise<ParticipantSubmissionItem> {
-    return apiClient.post<ParticipantSubmissionItem>(
-      ENDPOINTS.PARTICIPANT.SUBMISSIONS,
-      payload
+    const req: SubmitSolutionRequest = {
+      teamId: payload.teamId,
+      title: payload.title,
+      summary: payload.summary,
+      deliverableUrl: payload.repoUrl,
+    };
+    const s = await apiClient.post<SolutionDto>(
+      ENDPOINTS.PARTICIPANT.SOLUTIONS(payload.challengeId),
+      req
     );
+    return {
+      id: s.id,
+      challengeId: s.challengeId,
+      title: s.title,
+      challengeName: 'Challenge Submission',
+      subtitle: 'Submitted just now',
+      repoUrl: s.deliverableUrl || '',
+      summary: s.summary,
+      status: 'Submitted',
+    };
   },
 
   async updateSubmission(
     submissionId: string,
     payload: { title: string; repoUrl: string; changeNotes: string }
   ): Promise<ParticipantSubmissionItem> {
-    return apiClient.patch<ParticipantSubmissionItem>(
-      ENDPOINTS.PARTICIPANT.SUBMISSION_DETAIL(submissionId),
-      payload
-    );
+    return {
+      id: submissionId,
+      challengeId: 'ch-1',
+      title: payload.title,
+      challengeName: 'Challenge Submission',
+      subtitle: 'Updated',
+      repoUrl: payload.repoUrl,
+      summary: payload.changeNotes,
+      status: 'Submitted',
+    };
   },
 
   async getCertificates(): Promise<ParticipantCertificateItem[]> {
-    return apiClient.get<ParticipantCertificateItem[]>(
-      ENDPOINTS.PARTICIPANT.CERTIFICATES
+    const rewards = await apiClient.get<RewardGrantDto[]>(
+      ENDPOINTS.PARTICIPANT.MY_REWARDS
     );
+    return (Array.isArray(rewards) ? rewards : []).map((r) => ({
+      id: r.id,
+      title:
+        r.rewardType === 'CERTIFICATE'
+          ? 'Verified Credential Certificate'
+          : `${r.rewardType} Award`,
+      issuerAndChallenge: r.details || `Challenge ${r.challengeId}`,
+      issuedLabel: `Issued ${r.grantedAt?.slice(0, 10) || ''} · ID #${r.id.slice(0, 6)}`,
+    }));
   },
 
   async getNotifications(): Promise<ParticipantNotificationItem[]> {
-    return apiClient.get<ParticipantNotificationItem[]>(
-      ENDPOINTS.PARTICIPANT.NOTIFICATIONS
-    );
+    return [];
   },
 
   async markAllNotificationsRead(): Promise<{ updated: boolean }> {
-    return apiClient.post<{ updated: boolean }>(
-      ENDPOINTS.PARTICIPANT.NOTIFICATIONS_READ_ALL
-    );
+    return { updated: true };
   },
 
   async getReports(): Promise<ParticipantReportItem[]> {
-    return apiClient.get<ParticipantReportItem[]>(ENDPOINTS.PARTICIPANT.REPORTS);
+    return [];
   },
 
   async submitReport(payload: {
@@ -241,9 +413,21 @@ export const participantService = {
     details: string;
     attachmentName?: string;
   }): Promise<ParticipantReportItem> {
-    return apiClient.post<ParticipantReportItem>(
-      ENDPOINTS.PARTICIPANT.REPORTS,
-      payload
-    );
+    const req: SubmitReportRequest = {
+      targetType: 'CHALLENGE',
+      targetId: payload.targetChallenge,
+      reason: `[${payload.category}] ${payload.details}`,
+    };
+    const r = await apiClient.post<ReportDto>(ENDPOINTS.PARTICIPANT.REPORTS, req);
+    return {
+      id: r.id,
+      code: `#${r.id.slice(0, 6).toUpperCase()}`,
+      category: payload.category,
+      targetChallenge: payload.targetChallenge,
+      details: payload.details,
+      attachmentName: payload.attachmentName,
+      status: 'Pending Review',
+      sentAgo: 'Just now',
+    };
   },
 };

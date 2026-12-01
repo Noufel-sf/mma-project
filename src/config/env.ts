@@ -4,7 +4,7 @@ const envSchema = z.object({
   EXPO_PUBLIC_API_URL: z
     .string()
     .url()
-    .default('https://api.point43.dz/v1'),
+    .default('https://point-43.onrender.com/api/v1'),
   EXPO_PUBLIC_API_TIMEOUT: z
     .string()
     .transform((val) => Number(val))
@@ -28,7 +28,7 @@ export const env = parsed.success
       APP_ENV: parsed.data.EXPO_PUBLIC_APP_ENV,
     }
   : {
-      API_URL: 'https://api.point43.dz/v1',
+      API_URL: 'https://point-43.onrender.com/api/v1',
       API_TIMEOUT: 15000,
       APP_ENV: 'development' as const,
     };

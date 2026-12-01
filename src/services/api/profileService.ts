@@ -1,6 +1,15 @@
 import { apiClient } from '@/services/api/client';
+import {
+  mapSummaryToUser,
+  mapUserRoleToBackendRole,
+} from '@/services/api/authService';
 import { ENDPOINTS } from '@/services/api/endpoints';
-import { User } from '@/store/slices/authSlice';
+import {
+  RewardGrantDto,
+  SwaggerAuthResponse,
+  UserSummaryResponse,
+} from '@/services/api/swaggerTypes';
+import { User, UserRole } from '@/store/slices/authSlice';
 import {
   ParticipantOnboardingPayload,
   ProviderOnboardingPayload,
@@ -10,11 +19,27 @@ import {
 
 export const profileService = {
   async getMe(): Promise<User> {
-    return apiClient.get<User>(ENDPOINTS.USERS.ME);
+    const raw = await apiClient.get<UserSummaryResponse>(ENDPOINTS.ME.PROFILE);
+    return mapSummaryToUser(raw);
+  },
+
+  async enableRole(role: UserRole): Promise<User> {
+    const res = await apiClient.post<SwaggerAuthResponse>(ENDPOINTS.ME.ROLES, {
+      role: mapUserRoleToBackendRole(role),
+    });
+    return mapSummaryToUser(res.user);
+  },
+
+  async getMyRewards(): Promise<RewardGrantDto[]> {
+    return apiClient.get<RewardGrantDto[]>(ENDPOINTS.ME.REWARDS);
   },
 
   async updateProfile(payload: UpdateProfilePayload): Promise<User> {
-    return apiClient.patch<User>(ENDPOINTS.USERS.ME, payload);
+    const raw = await apiClient.patch<UserSummaryResponse>(
+      ENDPOINTS.USERS.ME,
+      payload
+    );
+    return mapSummaryToUser(raw);
   },
 
   async completeParticipantProfile(
@@ -48,9 +73,16 @@ export const profileService = {
     );
   },
 
-  async submitReport(message: string): Promise<{ submitted: boolean }> {
-    return apiClient.post<{ submitted: boolean }>(ENDPOINTS.REPORTS.CREATE, {
-      message,
+  async submitReport(
+    message: string,
+    targetType: 'CHALLENGE' | 'SOLUTION' | 'USER' = 'CHALLENGE',
+    targetId = 'general'
+  ): Promise<{ submitted: boolean }> {
+    await apiClient.post(ENDPOINTS.REPORTS.CREATE, {
+      targetType,
+      targetId,
+      reason: message,
     });
+    return { submitted: true };
   },
 };

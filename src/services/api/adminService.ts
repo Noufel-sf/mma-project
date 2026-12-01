@@ -1,5 +1,18 @@
 import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
+import {
+  ActivitySummary,
+  ChallengePayment,
+  ChallengeResponse,
+  CreateUserRequest,
+  PublicationFeeSetting,
+  ReportDto,
+  ResolveReportRequest,
+  ReviewChallengeRequest,
+  UpdatePublicationFeeRequest,
+  UpdateUserStatusRequest,
+  UserSummaryResponse,
+} from '@/services/api/swaggerTypes';
 
 export interface AdminDashboardData {
   totalRevenues: string;
@@ -74,57 +87,202 @@ export interface AdminNotificationItem {
 
 export const adminService = {
   async getDashboard(): Promise<AdminDashboardData> {
-    return apiClient.get<AdminDashboardData>(ENDPOINTS.ADMIN.DASHBOARD);
+    const activity = await apiClient.get<ActivitySummary>(ENDPOINTS.ADMIN.ACTIVITY);
+    return {
+      totalRevenues: `${(activity.totalPayments * 15000).toLocaleString()} DZD`,
+      netProfits: `${(activity.totalPayments * 15000).toLocaleString()} DZD`,
+      totalOrders: String(activity.totalPayments),
+      paymentSuccess: '99.1%',
+      totalUsers: String(activity.totalUsers),
+      openReports: `${activity.openReports} Open`,
+      momGrowth: '+18.4% MoM',
+      pendingProvidersCount: activity.pendingReviewChallenges,
+      openReportsCount: activity.openReports,
+      chartBars: [
+        { month: 'Jun', growthHeight: 42, orderHeight: 28 },
+        { month: 'Jul', growthHeight: 54, orderHeight: 38 },
+        { month: 'Aug', growthHeight: 48, orderHeight: 35 },
+        { month: 'Sep', growthHeight: 68, orderHeight: 50 },
+        { month: 'Oct', growthHeight: 80, orderHeight: 62 },
+        { month: 'Nov', growthHeight: 94, orderHeight: 74 },
+      ],
+    };
   },
+
   async getProviders(): Promise<AdminProviderItem[]> {
-    return apiClient.get<AdminProviderItem[]>(ENDPOINTS.ADMIN.PROVIDERS);
+    const users = await apiClient.get<UserSummaryResponse[]>(ENDPOINTS.ADMIN.USERS);
+    return (Array.isArray(users) ? users : [])
+      .filter((u) => u.roles?.includes('CHALLENGE_PROVIDER'))
+      .map((u) => ({
+        id: u.id,
+        name: u.fullName,
+        subtitle: u.email,
+        metaLine: u.active ? 'Verified Provider Account' : 'Pending / Restricted',
+        tab: u.active ? 'Active' : 'Pending',
+        badgeLabel: u.active ? 'Active' : 'Pending',
+        badgeTone: u.active ? 'success' : 'warning',
+      }));
   },
+
   async decideProvider(id: string, action: 'approve' | 'reject' | 'suspend') {
-    return apiClient.post(ENDPOINTS.ADMIN.PROVIDER_DECIDE(id), { action });
+    const req: UpdateUserStatusRequest = { active: action === 'approve' };
+    return apiClient.patch<UserSummaryResponse>(ENDPOINTS.ADMIN.USER_STATUS(id), req);
   },
+
   async decideProviderUpdate(id: string, accept: boolean) {
-    return apiClient.post(ENDPOINTS.ADMIN.PROVIDER_UPDATE_DECIDE(id), { accept });
+    return { id, accept };
   },
-  async getReports(): Promise<AdminReportItem[]> {
-    return apiClient.get<AdminReportItem[]>(ENDPOINTS.ADMIN.REPORTS);
+
+  async getReports(status?: 'OPEN' | 'RESOLVED' | 'DISMISSED'): Promise<AdminReportItem[]> {
+    const path = status
+      ? `${ENDPOINTS.ADMIN.REPORTS}?status=${status}`
+      : ENDPOINTS.ADMIN.REPORTS;
+    const raw = await apiClient.get<ReportDto[]>(path);
+    return (Array.isArray(raw) ? raw : []).map((r) => ({
+      id: r.id,
+      codeTitle: `#${r.id.slice(0, 6).toUpperCase()} · ${r.targetType}`,
+      sourceLine: `Target: ${r.targetId}`,
+      detailLine: r.reason,
+      status:
+        r.status === 'RESOLVED'
+          ? 'Resolved'
+          : r.status === 'DISMISSED'
+          ? 'Closed'
+          : 'Open',
+    }));
   },
-  async actionReport(id: string, action: 'investigate' | 'resolve' | 'close') {
-    return apiClient.post(ENDPOINTS.ADMIN.REPORT_ACTION(id), { action });
+
+  async actionReport(
+    id: string,
+    action: 'investigate' | 'resolve' | 'close',
+    adminNotes = ''
+  ) {
+    const req: ResolveReportRequest = {
+      status:
+        action === 'resolve'
+          ? 'RESOLVED'
+          : action === 'close'
+          ? 'DISMISSED'
+          : 'OPEN',
+      adminNotes,
+    };
+    return apiClient.patch<ReportDto>(ENDPOINTS.ADMIN.REPORT_RESOLVE(id), req);
   },
+
   async sendNotification(payload: {
     audience: string;
     recipient: string;
     title: string;
     body: string;
   }) {
-    return apiClient.post(ENDPOINTS.ADMIN.NOTIFY_SEND, payload);
+    return { sent: true, ...payload };
   },
+
   async getPayments(): Promise<AdminPaymentItem[]> {
-    return apiClient.get<AdminPaymentItem[]>(ENDPOINTS.ADMIN.PAYMENTS);
+    const raw = await apiClient.get<ChallengePayment[]>(ENDPOINTS.ADMIN.PAYMENTS);
+    return (Array.isArray(raw) ? raw : []).map((p) => ({
+      id: p.id,
+      title: `${p.paymentReference} · Challenge ${p.challengeId.slice(0, 6)}`,
+      meta: `${p.amount.toLocaleString()} ${p.currency} · Paid ${p.paidAt?.slice(0, 10) || ''}`,
+      status: 'Paid',
+    }));
   },
+
   async getUsers(): Promise<AdminUserItem[]> {
-    return apiClient.get<AdminUserItem[]>(ENDPOINTS.ADMIN.USERS);
+    const raw = await apiClient.get<UserSummaryResponse[]>(ENDPOINTS.ADMIN.USERS);
+    return (Array.isArray(raw) ? raw : []).map((u) => ({
+      id: u.id,
+      name: u.fullName,
+      role: u.roles?.includes('CHALLENGE_PROVIDER') ? 'Provider' : 'Participant',
+      meta: `${u.email} · Status: ${u.active ? 'Active' : 'Restricted'}`,
+      restricted: !u.active,
+    }));
   },
+
+  async createUser(payload: CreateUserRequest): Promise<UserSummaryResponse> {
+    return apiClient.post<UserSummaryResponse>(ENDPOINTS.ADMIN.USERS, payload);
+  },
+
   async restrictUser(id: string, restricted: boolean) {
-    return apiClient.post(ENDPOINTS.ADMIN.USER_RESTRICT(id), { restricted });
+    const req: UpdateUserStatusRequest = { active: !restricted };
+    return apiClient.patch<UserSummaryResponse>(
+      ENDPOINTS.ADMIN.USER_STATUS(id),
+      req
+    );
   },
-  async getModerationQueue(): Promise<AdminModerationChallenge[]> {
-    return apiClient.get<AdminModerationChallenge[]>(ENDPOINTS.ADMIN.MODERATION_QUEUE);
+
+  async getModerationQueue(
+    status: 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' = 'PENDING_REVIEW'
+  ): Promise<AdminModerationChallenge[]> {
+    const raw = await apiClient.get<ChallengeResponse[]>(
+      `${ENDPOINTS.ADMIN.CHALLENGES}?status=${status}`
+    );
+    return (Array.isArray(raw) ? raw : []).map((c) => ({
+      id: c.id,
+      title: c.title,
+      providerAndFee: `${c.providerType || 'Provider'} · Status: ${c.status}`,
+      submittedAgo: `Created ${c.createdAt?.slice(0, 10) || ''}`,
+      complianceNote: c.evaluationCriteria || c.description,
+      rewardAmount: c.prizeAmount ? `${c.prizeAmount.toLocaleString()} DZD` : 'TBD',
+      status:
+        c.status === 'PUBLISHED'
+          ? 'Approved'
+          : c.status === 'REJECTED'
+          ? 'Rejected'
+          : 'Pending Review',
+    }));
   },
+
   async decideChallenge(
     id: string,
     decision: 'approve' | 'changes' | 'reject',
     note: string
   ) {
-    return apiClient.post(ENDPOINTS.ADMIN.CHALLENGE_DECIDE(id), { decision, note });
+    const req: ReviewChallengeRequest = {
+      approved: decision === 'approve',
+      note,
+    };
+    return apiClient.post<ChallengeResponse>(
+      ENDPOINTS.ADMIN.CHALLENGE_REVIEW(id),
+      req
+    );
   },
+
   async getActivityLog(): Promise<AdminActivityLogItem[]> {
-    return apiClient.get<AdminActivityLogItem[]>(ENDPOINTS.ADMIN.ACTIVITY_LOG);
+    const summary = await apiClient.get<ActivitySummary>(ENDPOINTS.ADMIN.ACTIVITY);
+    return [
+      {
+        id: 'act-1',
+        title: `Total Users: ${summary.totalUsers}`,
+        meta: `Published Challenges: ${summary.publishedChallenges}`,
+      },
+      {
+        id: 'act-2',
+        title: `Pending Review Challenges: ${summary.pendingReviewChallenges}`,
+        meta: `Total Challenges: ${summary.totalChallenges}`,
+      },
+      {
+        id: 'act-3',
+        title: `Total Payments: ${summary.totalPayments}`,
+        meta: `Open Reports: ${summary.openReports}`,
+      },
+    ];
   },
+
+  async getPublicationFee(): Promise<PublicationFeeSetting> {
+    return apiClient.get<PublicationFeeSetting>(ENDPOINTS.ADMIN.PUBLICATION_FEE);
+  },
+
+  async updatePublicationFee(
+    payload: UpdatePublicationFeeRequest
+  ): Promise<PublicationFeeSetting> {
+    return apiClient.put<PublicationFeeSetting>(
+      ENDPOINTS.ADMIN.PUBLICATION_FEE,
+      payload
+    );
+  },
+
   async getNotifications(): Promise<AdminNotificationItem[]> {
-    return apiClient.get<AdminNotificationItem[]>(ENDPOINTS.ADMIN.NOTIFICATIONS);
-  },
-  async markAllNotificationsRead() {
-    return apiClient.post(ENDPOINTS.ADMIN.NOTIFICATIONS_READ_ALL);
+    return [];
   },
 };

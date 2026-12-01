@@ -2,6 +2,11 @@ import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
 import { tokenStorage } from '@/services/storage/tokenStorage';
 import {
+  BackendRole,
+  SwaggerAuthResponse,
+  UserSummaryResponse,
+} from '@/services/api/swaggerTypes';
+import {
   AuthResponse,
   ForgotPasswordPayload,
   LoginPayload,
@@ -9,28 +14,71 @@ import {
   ResetPasswordPayload,
   VerifyOtpPayload,
 } from '@/services/api/types';
+import { User, UserRole } from '@/store/slices/authSlice';
+
+export function mapBackendRoleToUserRole(roles: BackendRole[] = []): UserRole {
+  if (roles.includes('ADMIN')) return 'admin';
+  if (roles.includes('CHALLENGE_PROVIDER')) return 'provider';
+  return 'seeker';
+}
+
+export function mapUserRoleToBackendRole(role: UserRole): BackendRole {
+  if (role === 'admin') return 'ADMIN';
+  if (role === 'provider') return 'CHALLENGE_PROVIDER';
+  return 'PARTICIPANT';
+}
+
+export function mapSummaryToUser(u: UserSummaryResponse): User {
+  return {
+    id: u.id,
+    email: u.email,
+    fullName: u.fullName,
+    role: mapBackendRoleToUserRole(u.roles),
+  };
+}
 
 export const authService = {
   async login(payload: LoginPayload): Promise<AuthResponse> {
-    const data = await apiClient.post<AuthResponse>(
+    const data = await apiClient.post<
+      SwaggerAuthResponse & { accessToken?: string; refreshToken?: string }
+    >(
       ENDPOINTS.AUTH.LOGIN,
-      payload,
+      { email: payload.email, password: payload.password },
       false
     );
-    await tokenStorage.setTokens(data.accessToken, data.refreshToken);
-    return data;
+
+    const token = data.accessToken ?? 'cookie-session';
+    await tokenStorage.setTokens(token, data.refreshToken);
+
+    return {
+      accessToken: token,
+      refreshToken: data.refreshToken,
+      user: mapSummaryToUser(data.user),
+    };
   },
 
   async register(payload: RegisterPayload): Promise<AuthResponse> {
-    const data = await apiClient.post<AuthResponse>(
+    const data = await apiClient.post<
+      SwaggerAuthResponse & { accessToken?: string; refreshToken?: string }
+    >(
       ENDPOINTS.AUTH.REGISTER,
-      payload,
+      {
+        email: payload.email,
+        password: payload.password,
+        fullName: payload.fullName,
+        roles: [mapUserRoleToBackendRole(payload.role)],
+      },
       false
     );
-    if (data.accessToken) {
-      await tokenStorage.setTokens(data.accessToken, data.refreshToken);
-    }
-    return data;
+
+    const token = data.accessToken ?? 'cookie-session';
+    await tokenStorage.setTokens(token, data.refreshToken);
+
+    return {
+      accessToken: token,
+      refreshToken: data.refreshToken,
+      user: mapSummaryToUser(data.user),
+    };
   },
 
   async verifyEmail(payload: VerifyOtpPayload): Promise<{ verified: boolean }> {

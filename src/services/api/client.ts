@@ -90,6 +90,7 @@ export async function apiRequest<T>(
     const response = await fetch(`${env.API_URL}${path}`, {
       method,
       headers: requestHeaders,
+      credentials: 'include',
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
