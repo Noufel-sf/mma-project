@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Image,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -25,9 +24,11 @@ export const ResetPasswordScreen: React.FC<Props> = ({ route, navigation }) => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<{ password?: string; confirmPassword?: string }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
   const resetMutation = useResetPasswordMutation();
 
   const handleResetPassword = () => {
+    setServerError(null);
     const result = resetPasswordSchema.safeParse({ password, confirmPassword });
     if (!result.success) {
       const fieldErrors: { password?: string; confirmPassword?: string } = {};
@@ -47,8 +48,7 @@ export const ResetPasswordScreen: React.FC<Props> = ({ route, navigation }) => {
           navigation.replace('Login');
         },
         onError: (err) => {
-          Alert.alert(
-            'Reset Failed',
+          setServerError(
             err instanceof ApiError ? err.message : 'Unable to reset password.'
           );
         },
@@ -87,6 +87,7 @@ export const ResetPasswordScreen: React.FC<Props> = ({ route, navigation }) => {
                 value={password}
                 onChangeText={(text) => {
                   setPassword(text);
+                  if (serverError) setServerError(null);
                   if (errors.password)
                     setErrors((prev) => ({ ...prev, password: undefined }));
                 }}
@@ -100,6 +101,7 @@ export const ResetPasswordScreen: React.FC<Props> = ({ route, navigation }) => {
                 value={confirmPassword}
                 onChangeText={(text) => {
                   setConfirmPassword(text);
+                  if (serverError) setServerError(null);
                   if (errors.confirmPassword)
                     setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
                 }}
@@ -107,6 +109,14 @@ export const ResetPasswordScreen: React.FC<Props> = ({ route, navigation }) => {
                 error={errors.confirmPassword}
                 rightIcon={<FigmaIcon name="lock" />}
               />
+
+              {serverError ? (
+                <View className="w-full rounded-[12px] bg-[#FEE2E2] border border-[#FCA5A5] px-3.5 py-2.5">
+                  <Text className="text-[13px] font-medium text-[#DC2626]">
+                    {serverError}
+                  </Text>
+                </View>
+              ) : null}
             </View>
 
             <Button

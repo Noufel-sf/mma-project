@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -26,9 +25,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
   const loginMutation = useLoginMutation();
 
   const handleLogin = () => {
+    setServerError(null);
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
       const fieldErrors: { email?: string; password?: string } = {};
@@ -41,6 +42,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setErrors({});
+    setServerError(null);
     loginMutation.mutate(
       { email, password, rememberMe },
       {
@@ -52,7 +54,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             err instanceof ApiError
               ? err.message
               : 'Unable to sign in. Please check your credentials.';
-          Alert.alert('Login Failed', msg);
+          setServerError(msg);
         },
       }
     );
@@ -99,6 +101,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                 value={password}
                 onChangeText={(text) => {
                   setPassword(text);
+                  if (serverError) setServerError(null);
                   if (errors.password)
                     setErrors((prev) => ({ ...prev, password: undefined }));
                 }}
@@ -106,6 +109,14 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                 error={errors.password}
                 rightIcon={<FigmaIcon name="lock" />}
               />
+
+              {serverError ? (
+                <View className="w-full rounded-[12px] bg-[#FEE2E2] border border-[#FCA5A5] px-3.5 py-2.5">
+                  <Text className="text-[13px] font-medium text-[#DC2626]">
+                    {serverError}
+                  </Text>
+                </View>
+              ) : null}
 
               <View className="w-full flex-row items-center justify-end gap-[4px]">
                 <TouchableOpacity onPress={() => setRememberMe(!rememberMe)}>
@@ -139,7 +150,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
               <View className="flex-row items-center justify-center gap-[4px]">
                 <Text className="text-[14px] text-[#9CA3AF]">
-                  Don't have an account?
+                  {"Don't have an account?"}
                 </Text>
                 <TouchableOpacity
                   onPress={() => navigation.navigate('AccountType')}

@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -36,10 +35,12 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     password?: string;
     confirmPassword?: string;
   }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const totalDots = selectedRole === 'provider' ? 6 : 7;
 
   const handleRegister = () => {
+    setServerError(null);
     const result = registerSchema.safeParse({
       fullName,
       email,
@@ -71,7 +72,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
             err instanceof ApiError
               ? err.message
               : 'Registration failed. Please try again.';
-          Alert.alert('Registration Error', msg);
+          setServerError(msg);
         },
       }
     );
@@ -108,6 +109,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 value={fullName}
                 onChangeText={(text) => {
                   setFullName(text);
+                  if (serverError) setServerError(null);
                   if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
                 }}
                 error={errors.fullName}
@@ -119,6 +121,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 value={email}
                 onChangeText={(text) => {
                   setEmail(text);
+                  if (serverError) setServerError(null);
                   if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                 }}
                 keyboardType="email-address"
@@ -132,6 +135,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 value={password}
                 onChangeText={(text) => {
                   setPassword(text);
+                  if (serverError) setServerError(null);
                   if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
                 }}
                 secureTextEntry
@@ -144,6 +148,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 value={confirmPassword}
                 onChangeText={(text) => {
                   setConfirmPassword(text);
+                  if (serverError) setServerError(null);
                   if (errors.confirmPassword)
                     setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
                 }}
@@ -151,6 +156,14 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
                 error={errors.confirmPassword}
                 rightIcon={<FigmaIcon name="lock" />}
               />
+
+              {serverError ? (
+                <View className="w-full rounded-[12px] bg-[#FEE2E2] border border-[#FCA5A5] px-3.5 py-2.5">
+                  <Text className="text-[13px] font-medium text-[#DC2626]">
+                    {serverError}
+                  </Text>
+                </View>
+              ) : null}
             </View>
 
             <View className="items-center gap-[10px]">

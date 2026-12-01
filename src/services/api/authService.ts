@@ -43,7 +43,7 @@ export const authService = {
       SwaggerAuthResponse & { accessToken?: string; refreshToken?: string }
     >(
       ENDPOINTS.AUTH.LOGIN,
-      { email: payload.email, password: payload.password },
+      { email: payload.email.trim(), password: payload.password },
       false
     );
 
@@ -63,9 +63,9 @@ export const authService = {
     >(
       ENDPOINTS.AUTH.REGISTER,
       {
-        email: payload.email,
+        email: payload.email.trim(),
         password: payload.password,
-        fullName: payload.fullName,
+        fullName: payload.fullName.trim(),
         roles: [mapUserRoleToBackendRole(payload.role)],
       },
       false

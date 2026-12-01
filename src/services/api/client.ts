@@ -109,14 +109,45 @@ export async function apiRequest<T>(
     const payload = isJson ? await response.json() : await response.text();
 
     if (!response.ok) {
-      const message =
-        typeof payload === 'object' && payload !== null && 'message' in payload
-          ? String((payload as { message: unknown }).message)
-          : `Request failed with status ${response.status}`;
-      const code =
-        typeof payload === 'object' && payload !== null && 'code' in payload
-          ? String((payload as { code: unknown }).code)
-          : undefined;
+      let message = `Request failed with status ${response.status}`;
+      let code: string | undefined;
+
+      if (typeof payload === 'object' && payload !== null) {
+        const record = payload as Record<string, unknown>;
+        if (typeof record.code === 'string') {
+          code = record.code;
+        }
+
+        if (typeof record.errors === 'object' && record.errors !== null) {
+          if (Array.isArray(record.errors) && record.errors.length > 0) {
+            message = record.errors
+              .map((item) =>
+                typeof item === 'object' && item !== null && 'defaultMessage' in item
+                  ? String((item as { defaultMessage: unknown }).defaultMessage)
+                  : String(item)
+              )
+              .join('\n');
+          } else {
+            const entries = Object.entries(record.errors as Record<string, unknown>)
+              .map(([field, err]) => `${field}: ${String(err)}`)
+              .filter(Boolean);
+            if (entries.length > 0) {
+              message = entries.join('\n');
+            }
+          }
+        } else if (typeof record.message === 'string' && record.message.trim()) {
+          message = record.message;
+        } else if (typeof record.detail === 'string' && record.detail.trim()) {
+          message = record.detail;
+        } else if (typeof record.error === 'string' && record.error.trim()) {
+          message = record.error;
+        } else if (typeof record.title === 'string' && record.title.trim()) {
+          message = record.title;
+        }
+      } else if (typeof payload === 'string' && payload.trim()) {
+        message = payload.trim();
+      }
+
       throw new ApiError(response.status, message, code, payload);
     }
 

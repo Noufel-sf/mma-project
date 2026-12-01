@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   Image,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -40,8 +39,7 @@ export const ForgotPasswordScreen: React.FC<Props> = ({ navigation }) => {
           navigation.navigate('OtpVerification', { email });
         },
         onError: (err) => {
-          Alert.alert(
-            'Request Failed',
+          setError(
             err instanceof ApiError ? err.message : 'Unable to send reset code.'
           );
         },

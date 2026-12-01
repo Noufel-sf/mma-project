@@ -45,7 +45,7 @@ export const ParticipantTeamInvitationScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.card}>
-          <Text style={styles.heading}>You're Invited to Join a Team</Text>
+          <Text style={styles.heading}>{"You're Invited to Join a Team"}</Text>
           <Text style={styles.bodyText}>
             {FALLBACK_INVITATION.inviterName} (Team Lead) invited you to{' '}
             {FALLBACK_INVITATION.teamName} for {FALLBACK_INVITATION.challengeTitle}.

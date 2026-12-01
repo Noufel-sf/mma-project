@@ -5,7 +5,6 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -32,6 +31,8 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
 
   const verifyMutation = useVerifyEmailMutation();
   const resendMutation = useResendCodeMutation();
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const [inlineInfo, setInlineInfo] = useState<string | null>(null);
 
   const totalDots = selectedRole === 'provider' ? 6 : 7;
 
@@ -55,9 +56,11 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
 
   const handleVerify = () => {
     if (verifyMutation.isPending) return;
+    setInlineError(null);
+    setInlineInfo(null);
     const fullCode = code.join('');
     if (fullCode.length < 6) {
-      Alert.alert('Incomplete Code', 'Please enter the full 6-digit verification code.');
+      setInlineError('Please enter the full 6-digit verification code.');
       return;
     }
 
@@ -76,19 +79,21 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
             err instanceof ApiError
               ? err.message
               : 'Verification failed. Please check your code.';
-          Alert.alert('Verification Error', msg);
+          setInlineError(msg);
         },
       }
     );
   };
 
   const handleResend = () => {
+    setInlineError(null);
+    setInlineInfo(null);
     resendMutation.mutate(email, {
       onSuccess: () => {
-        Alert.alert('Code Sent', `A new verification code has been sent to ${email || 'your email'}`);
+        setInlineInfo(`A new verification code has been sent to ${email || 'your email'}.`);
       },
       onError: (err) => {
-        Alert.alert('Resend Failed', err instanceof ApiError ? err.message : 'Unable to resend code.');
+        setInlineError(err instanceof ApiError ? err.message : 'Unable to resend code.');
       },
     });
   };
@@ -133,7 +138,10 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
                       }}
                       value={digit}
                       onFocus={() => setFocusedIndex(idx)}
-                      onChangeText={(text) => handleChangeText(text, idx)}
+                      onChangeText={(text) => {
+                        if (inlineError) setInlineError(null);
+                        handleChangeText(text, idx);
+                      }}
                       onKeyPress={(e) => handleKeyPress(e, idx)}
                       keyboardType="number-pad"
                       maxLength={1}
@@ -144,6 +152,22 @@ export const SignupEmailVerifyScreen: React.FC<Props> = ({ route, navigation }) 
                 );
               })}
             </View>
+
+            {inlineError ? (
+              <View className="w-full rounded-[12px] bg-[#FEE2E2] border border-[#FCA5A5] px-3.5 py-2.5">
+                <Text className="text-[13px] font-medium text-[#DC2626] text-center">
+                  {inlineError}
+                </Text>
+              </View>
+            ) : null}
+
+            {inlineInfo ? (
+              <View className="w-full rounded-[12px] bg-[#EEF2FF] border border-[#C7D2FE] px-3.5 py-2.5">
+                <Text className="text-[13px] font-medium text-[#4F46E5] text-center">
+                  {inlineInfo}
+                </Text>
+              </View>
+            ) : null}
 
             <View className="items-center gap-[10px]">
               <View className="flex-row items-center justify-center gap-[20px]">
