@@ -158,6 +158,11 @@ export interface TeamMemberDto {
   id: string;
   teamId: string;
   userId: string;
+  fullName?: string;
+  userFullName?: string;
+  name?: string;
+  email?: string;
+  userEmail?: string;
   role: 'LEADER' | 'MEMBER';
   status: 'INVITED' | 'ACCEPTED' | 'DECLINED';
   invitedAt: string;

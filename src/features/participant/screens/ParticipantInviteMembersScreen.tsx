@@ -3,10 +3,12 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RouteProp, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -25,6 +27,7 @@ type InviteMembersRouteProp = RouteProp<
 >;
 
 export const ParticipantInviteMembersScreen: React.FC = () => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<InviteMembersRouteProp>();
   const teamId = route.params?.teamId ?? '';
   const [email, setEmail] = useState('');
@@ -120,21 +123,42 @@ export const ParticipantInviteMembersScreen: React.FC = () => {
             description="Send an invitation above to add teammates to your team."
           />
         ) : (
-          invitedMembers.map((inv) => (
-            <View key={inv.id} style={styles.solverCard}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.solverName}>
-                  User {inv.userId.slice(0, 8)}
-                </Text>
-                <Text style={styles.solverSkills}>
-                  Role: {inv.role} · Invited {inv.invitedAt?.slice(0, 10) || ''}
-                </Text>
-              </View>
-              <View style={styles.invitedBadge}>
-                <Text style={styles.invitedText}>{inv.status}</Text>
-              </View>
-            </View>
-          ))
+          invitedMembers.map((inv) => {
+            const name =
+              inv.fullName ||
+              inv.userFullName ||
+              inv.name ||
+              inv.email ||
+              inv.userEmail ||
+              'Invited Member';
+            return (
+              <TouchableOpacity
+                key={inv.id}
+                activeOpacity={0.8}
+                onPress={() =>
+                  navigation.navigate('ParticipantMemberProfile', {
+                    userId: inv.userId,
+                    fullName: name,
+                    email: inv.email || inv.userEmail,
+                    role: inv.role,
+                    status: inv.status,
+                    invitedAt: inv.invitedAt,
+                  })
+                }
+                style={styles.solverCard}
+              >
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.solverName}>{name}</Text>
+                  <Text style={styles.solverSkills}>
+                    Role: {inv.role} · Invited {inv.invitedAt?.slice(0, 10) || ''}
+                  </Text>
+                </View>
+                <View style={styles.invitedBadge}>
+                  <Text style={styles.invitedText}>{inv.status}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })
         )}
       </ScrollView>
     </SafeAreaView>

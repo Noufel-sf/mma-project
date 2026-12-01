@@ -1,8 +1,9 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ChevronRight } from 'lucide-react-native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -13,6 +14,8 @@ import {
   useTeamMembersQuery,
 } from '@/hooks/queries/useParticipantQueries';
 import { RootStackParamList } from '@/navigation/types';
+import { TeamMemberDto } from '@/services/api/swaggerTypes';
+import { useAppSelector } from '@/store/hooks';
 
 type TeamDetailsRouteProp = RouteProp<
   RootStackParamList,
@@ -22,6 +25,7 @@ type TeamDetailsRouteProp = RouteProp<
 export const ParticipantTeamDetailsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<TeamDetailsRouteProp>();
+  const currentUser = useAppSelector((state) => state.auth.user);
   const teamId = route.params?.teamId ?? '';
   const { data: teams = [], isLoading: teamsLoading } = useParticipantTeamsQuery();
   const team = teams.find((t) => t.id === teamId) ?? teams[0];
@@ -30,6 +34,30 @@ export const ParticipantTeamDetailsScreen: React.FC = () => {
   const { data: members = [], isLoading: membersLoading } =
     useTeamMembersQuery(resolvedTeamId);
   const { data: myInvitations = [] } = useParticipantInvitationsQuery();
+
+  const resolveMemberName = (member: TeamMemberDto) =>
+    member.fullName ||
+    member.userFullName ||
+    member.name ||
+    (member.userId === currentUser?.id ? currentUser.fullName : undefined) ||
+    member.email ||
+    member.userEmail ||
+    (member.role === 'LEADER' ? 'Team Leader' : 'Team Member');
+
+  const openMemberProfile = (member: TeamMemberDto) => {
+    navigation.navigate('ParticipantMemberProfile', {
+      userId: member.userId,
+      fullName: resolveMemberName(member),
+      email:
+        member.email ||
+        member.userEmail ||
+        (member.userId === currentUser?.id ? currentUser.email : undefined),
+      role: member.role,
+      status: member.status,
+      invitedAt: member.invitedAt,
+      teamName: team?.name,
+    });
+  };
 
   const acceptedMembers = members.filter((m) => m.status === 'ACCEPTED');
   const teamPendingInvitations = members.filter((m) => m.status === 'INVITED');
@@ -81,12 +109,22 @@ export const ParticipantTeamDetailsScreen: React.FC = () => {
                 </Text>
               ) : (
                 acceptedMembers.map((member) => (
-                  <View key={member.id} style={styles.memberRow}>
-                    <Text style={styles.memberName}>
-                      User {member.userId.slice(0, 8)}
-                    </Text>
-                    <Text style={styles.memberRole}>{member.role}</Text>
-                  </View>
+                  <TouchableOpacity
+                    key={member.id}
+                    activeOpacity={0.75}
+                    onPress={() => openMemberProfile(member)}
+                    style={styles.memberRow}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.memberName}>
+                        {resolveMemberName(member)}
+                      </Text>
+                      <Text style={styles.memberRole}>
+                        {member.role === 'LEADER' ? 'Team Leader' : 'Team Member'}
+                      </Text>
+                    </View>
+                    <ChevronRight size={18} color="#9CA3AF" />
+                  </TouchableOpacity>
                 ))
               )}
             </View>
@@ -105,10 +143,15 @@ export const ParticipantTeamDetailsScreen: React.FC = () => {
               ) : (
                 <>
                   {teamPendingInvitations.map((inv) => (
-                    <View key={inv.id} style={styles.inviteRow}>
+                    <TouchableOpacity
+                      key={inv.id}
+                      activeOpacity={0.75}
+                      onPress={() => openMemberProfile(inv)}
+                      style={styles.inviteRow}
+                    >
                       <View style={{ flex: 1, gap: 2 }}>
                         <Text style={styles.memberName}>
-                          User {inv.userId.slice(0, 8)}
+                          {resolveMemberName(inv)}
                         </Text>
                         <Text style={styles.inviteMeta}>
                           Role: {inv.role} · Invited{' '}
@@ -118,7 +161,8 @@ export const ParticipantTeamDetailsScreen: React.FC = () => {
                       <View style={styles.invitedBadge}>
                         <Text style={styles.invitedBadgeText}>{inv.status}</Text>
                       </View>
-                    </View>
+                      <ChevronRight size={16} color="#9CA3AF" />
+                    </TouchableOpacity>
                   ))}
                   {matchingIncoming.map((inv) => (
                     <View key={`in-${inv.id}`} style={styles.inviteRow}>

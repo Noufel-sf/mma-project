@@ -62,6 +62,17 @@ export type RootStackParamList = {
   ParticipantMyParticipations: undefined;
   ParticipantCreateTeam: undefined;
   ParticipantTeamDetails: { teamId?: string } | undefined;
+  ParticipantMemberProfile:
+    | {
+        userId?: string;
+        fullName?: string;
+        email?: string;
+        role?: 'LEADER' | 'MEMBER';
+        status?: 'INVITED' | 'ACCEPTED' | 'DECLINED';
+        invitedAt?: string;
+        teamName?: string;
+      }
+    | undefined;
   ParticipantInviteMembers: { teamId?: string } | undefined;
   ParticipantTeamInvitation: undefined;
   ParticipantSubmitSolution: { challengeId?: string } | undefined;

@@ -45,6 +45,7 @@ import { ParticipantJoinConfirmationScreen } from '@/features/participant/screen
 import { ParticipantMyParticipationsScreen } from '@/features/participant/screens/ParticipantMyParticipationsScreen';
 import { ParticipantCreateTeamScreen } from '@/features/participant/screens/ParticipantCreateTeamScreen';
 import { ParticipantTeamDetailsScreen } from '@/features/participant/screens/ParticipantTeamDetailsScreen';
+import { ParticipantMemberProfileScreen } from '@/features/participant/screens/ParticipantMemberProfileScreen';
 import { ParticipantInviteMembersScreen } from '@/features/participant/screens/ParticipantInviteMembersScreen';
 import { ParticipantTeamInvitationScreen } from '@/features/participant/screens/ParticipantTeamInvitationScreen';
 import { ParticipantSubmitSolutionScreen } from '@/features/participant/screens/ParticipantSubmitSolutionScreen';
@@ -213,6 +214,11 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen
         name="ParticipantTeamDetails"
         component={ParticipantTeamDetailsScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="ParticipantMemberProfile"
+        component={ParticipantMemberProfileScreen}
         options={{ animation: 'slide_from_right' }}
       />
       <Stack.Screen
