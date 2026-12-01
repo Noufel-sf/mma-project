@@ -10,6 +10,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { Button } from '@/components/ui/Button';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useChallengesQuery } from '@/hooks/queries/useChallengesQueries';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Main'>;
@@ -121,56 +122,73 @@ export const PublicHomeScreen: React.FC<Props> = ({ navigation }) => {
         </Text>
 
         <View className="gap-[16px]">
-          {visibleChallenges.map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              activeOpacity={0.88}
-              onPress={() => navigation.navigate('ChallengeDetail', { challengeId: item.id })}
-              className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[12px]"
-              style={{
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.04,
-                shadowRadius: 10,
-                elevation: 2,
-              }}
-            >
-              <View className="flex-row items-center justify-between">
-                <View className="bg-[#EBE5F7] px-[10px] py-[4px] rounded-full">
-                  <Text className="text-[#7E5DF6] text-[12px] font-semibold">
-                    {item.category}
-                  </Text>
+          {visibleChallenges.length === 0 ? (
+            <EmptyState
+              title="No Challenges Available"
+              description={
+                selectedCategory === 'All'
+                  ? 'No challenges have been published yet. Check back soon or explore how Point 43 works.'
+                  : `No challenges found in "${selectedCategory}". Try another category.`
+              }
+              actionLabel={selectedCategory === 'All' ? 'Browse Feed' : 'Show All'}
+              onAction={() =>
+                selectedCategory === 'All'
+                  ? navigation.navigate('Main', { screen: 'Feed' })
+                  : setSelectedCategory('All')
+              }
+            />
+          ) : (
+            visibleChallenges.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.88}
+                onPress={() => navigation.navigate('ChallengeDetail', { challengeId: item.id })}
+                className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[12px]"
+                style={{
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.04,
+                  shadowRadius: 10,
+                  elevation: 2,
+                }}
+              >
+                <View className="flex-row items-center justify-between">
+                  <View className="bg-[#EBE5F7] px-[10px] py-[4px] rounded-full">
+                    <Text className="text-[#7E5DF6] text-[12px] font-semibold">
+                      {item.category}
+                    </Text>
+                  </View>
+                  <View
+                    className="px-[10px] py-[4px] rounded-full"
+                    style={{ backgroundColor: 'rgba(22, 163, 74, 0.14)' }}
+                  >
+                    <Text className="text-[#16A34A] text-[12px] font-semibold">
+                      {item.status}
+                    </Text>
+                  </View>
                 </View>
-                <View
-                  className="px-[10px] py-[4px] rounded-full"
-                  style={{ backgroundColor: 'rgba(22, 163, 74, 0.14)' }}
-                >
-                  <Text className="text-[#16A34A] text-[12px] font-semibold">
-                    {item.status}
-                  </Text>
-                </View>
-              </View>
 
-              <Text className="text-[18px] font-bold text-black">
-                {item.title}
-              </Text>
-
-              <Text className="text-[13px] font-medium text-[#5A6270]">
-                {item.meta}
-              </Text>
-
-              <View className="flex-row items-center justify-between pt-1">
-                <Text className="text-[14px] font-bold text-[#7E5DF6]">
-                  {item.reward}
+                <Text className="text-[18px] font-bold text-black">
+                  {item.title}
                 </Text>
-                <View className="bg-[#7E5DF6] px-[14px] py-[6px] rounded-full">
-                  <Text className="text-white text-[13px] font-semibold">
-                    {item.cta}
+
+                <Text className="text-[13px] font-medium text-[#5A6270]">
+                  {item.meta}
+                </Text>
+
+                <View className="flex-row items-center justify-between pt-1">
+                  <Text className="text-[14px] font-bold text-[#7E5DF6]">
+                    {item.reward}
                   </Text>
+                  <View className="bg-[#7E5DF6] px-[14px] py-[6px] rounded-full">
+                    <Text className="text-white text-[13px] font-semibold">
+                      {item.cta}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          ))}
+              </TouchableOpacity>
+            ))
+          )}
         </View>
 
         {/* Footer Brand Card */}

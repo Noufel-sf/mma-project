@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { EligibleSolverItem } from '@/services/api/participantService';
 
@@ -56,27 +57,34 @@ export const ParticipantInviteMembersScreen: React.FC = () => {
 
         <Text style={styles.heading}>Suggested Eligible Solvers</Text>
 
-        {filtered.map((solver) => (
-          <View key={solver.id} style={styles.solverCard}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.solverName}>{solver.name}</Text>
-              <Text style={styles.solverSkills}>{solver.skills}</Text>
-            </View>
-            {solver.invited ? (
-              <View style={styles.invitedBadge}>
-                <Text style={styles.invitedText}>Invited</Text>
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No Eligible Solvers"
+            description="No eligible solvers matched your search or are available to invite right now."
+          />
+        ) : (
+          filtered.map((solver) => (
+            <View key={solver.id} style={styles.solverCard}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.solverName}>{solver.name}</Text>
+                <Text style={styles.solverSkills}>{solver.skills}</Text>
               </View>
-            ) : (
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() => handleInvite(solver.id)}
-                style={styles.inviteBtn}
-              >
-                <Text style={styles.inviteBtnText}>Invite</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
+              {solver.invited ? (
+                <View style={styles.invitedBadge}>
+                  <Text style={styles.invitedText}>Invited</Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => handleInvite(solver.id)}
+                  style={styles.inviteBtn}
+                >
+                  <Text style={styles.inviteBtnText}>Invite</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -88,8 +96,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 110,
     gap: 16,
   },

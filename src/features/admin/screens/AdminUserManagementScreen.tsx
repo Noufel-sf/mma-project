@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useAdminUsersQuery } from '@/hooks/queries/useAdminQueries';
 
@@ -50,85 +51,94 @@ export const AdminUserManagementScreen: React.FC = () => {
           <SlidersHorizontal size={18} color="#7E5DF6" />
         </View>
 
-        {filtered.map((user) => {
-          const isProvider = user.role === 'Provider';
-          return (
-            <View key={user.id} style={styles.card}>
-              <View style={styles.topRow}>
-                <Text style={styles.userName}>{user.name}</Text>
-                <View
-                  style={[
-                    styles.roleBadge,
-                    isProvider ? styles.providerBadge : styles.seekerBadge,
-                  ]}
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No Users Found"
+            description="No user accounts match your current search query."
+          />
+        ) : (
+          filtered.map((user) => {
+            const isProvider = user.role === 'Provider';
+            return (
+              <View key={user.id} style={styles.card}>
+                <View style={styles.topRow}>
+                  <Text style={styles.userName}>{user.name}</Text>
+                  <View
+                    style={[
+                      styles.roleBadge,
+                      isProvider ? styles.providerBadge : styles.seekerBadge,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.roleText,
+                        isProvider ? styles.providerText : styles.seekerText,
+                      ]}
+                    >
+                      {isProvider ? 'Challenge Provider' : 'Solution Seeker'}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.userMeta}>{user.meta}</Text>
+
+                <View style={styles.actionsRow}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      Alert.alert('Inspect Account', `${user.name}\n${user.meta}`)
+                    }
+                    style={styles.ghostBtn}
+                  >
+                    <Text style={styles.ghostText}>Inspect</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() =>
+                      Alert.alert(
+                        user.restricted ? 'Account Unblocked' : 'Account Restricted',
+                        `Status updated for ${user.name}.`
+                      )
+                    }
+                    style={styles.restrictBtn}
+                  >
+                    <Text style={styles.restrictText}>
+                      {user.restricted ? 'Unrestrict' : 'Restrict'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })
+        )}
+
+        {/* Table/PaginationBar */}
+        {filtered.length > 0 ? (
+          <View style={styles.paginationBar}>
+            <TouchableOpacity onPress={() => setPage((p) => Math.max(1, p - 1))}>
+              <Text style={styles.prevText}>Prev</Text>
+            </TouchableOpacity>
+            <View style={styles.pagesRow}>
+              {[1, 2, 3, 4].map((p) => (
+                <TouchableOpacity
+                  key={p}
+                  onPress={() => setPage(p)}
+                  style={[styles.pagePill, page === p && styles.pagePillActive]}
                 >
                   <Text
                     style={[
-                      styles.roleText,
-                      isProvider ? styles.providerText : styles.seekerText,
+                      styles.pageNum,
+                      page === p ? styles.pageNumActive : styles.pageNumIdle,
                     ]}
                   >
-                    {isProvider ? 'Challenge Provider' : 'Solution Seeker'}
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={styles.userMeta}>{user.meta}</Text>
-
-              <View style={styles.actionsRow}>
-                <TouchableOpacity
-                  onPress={() =>
-                    Alert.alert('Inspect Account', `${user.name}\n${user.meta}`)
-                  }
-                  style={styles.ghostBtn}
-                >
-                  <Text style={styles.ghostText}>Inspect</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() =>
-                    Alert.alert(
-                      user.restricted ? 'Account Unblocked' : 'Account Restricted',
-                      `Status updated for ${user.name}.`
-                    )
-                  }
-                  style={styles.restrictBtn}
-                >
-                  <Text style={styles.restrictText}>
-                    {user.restricted ? 'Unrestrict' : 'Restrict'}
+                    {p}
                   </Text>
                 </TouchableOpacity>
-              </View>
+              ))}
             </View>
-          );
-        })}
-
-        {/* Table/PaginationBar */}
-        <View style={styles.paginationBar}>
-          <TouchableOpacity onPress={() => setPage((p) => Math.max(1, p - 1))}>
-            <Text style={styles.prevText}>Prev</Text>
-          </TouchableOpacity>
-          <View style={styles.pagesRow}>
-            {[1, 2, 3, 4].map((p) => (
-              <TouchableOpacity
-                key={p}
-                onPress={() => setPage(p)}
-                style={[styles.pagePill, page === p && styles.pagePillActive]}
-              >
-                <Text
-                  style={[
-                    styles.pageNum,
-                    page === p ? styles.pageNumActive : styles.pageNumIdle,
-                  ]}
-                >
-                  {p}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            <TouchableOpacity onPress={() => setPage((p) => Math.min(4, p + 1))}>
+              <Text style={styles.nextText}>Next</Text>
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={() => setPage((p) => Math.min(4, p + 1))}>
-            <Text style={styles.nextText}>Next</Text>
-          </TouchableOpacity>
-        </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

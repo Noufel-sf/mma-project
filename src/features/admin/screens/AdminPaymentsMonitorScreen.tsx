@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useAdminPaymentsQuery } from '@/hooks/queries/useAdminQueries';
 
@@ -93,68 +94,77 @@ export const AdminPaymentsMonitorScreen: React.FC = () => {
           })}
         </View>
 
-        {filtered.map((tx) => {
-          const isPaid = tx.status === 'Paid';
-          const isPending = tx.status === 'Pending';
-          return (
-            <View key={tx.id} style={styles.txCard}>
-              <View style={styles.txTop}>
-                <Text style={styles.txTitle}>{tx.title}</Text>
-                <View
-                  style={[
-                    styles.txBadge,
-                    isPaid
-                      ? styles.paidBg
-                      : isPending
-                      ? styles.pendBg
-                      : styles.unpaidBg,
-                  ]}
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No Payments Found"
+            description="No payment transactions match the selected filter."
+          />
+        ) : (
+          filtered.map((tx) => {
+            const isPaid = tx.status === 'Paid';
+            const isPending = tx.status === 'Pending';
+            return (
+              <View key={tx.id} style={styles.txCard}>
+                <View style={styles.txTop}>
+                  <Text style={styles.txTitle}>{tx.title}</Text>
+                  <View
+                    style={[
+                      styles.txBadge,
+                      isPaid
+                        ? styles.paidBg
+                        : isPending
+                        ? styles.pendBg
+                        : styles.unpaidBg,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.txBadgeText,
+                        isPaid
+                          ? styles.paidText
+                          : isPending
+                          ? styles.pendText
+                          : styles.unpaidText,
+                      ]}
+                    >
+                      {tx.status}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={styles.txMeta}>{tx.meta}</Text>
+              </View>
+            );
+          })
+        )}
+
+        {filtered.length > 0 ? (
+          <View style={styles.paginationBar}>
+            <TouchableOpacity onPress={() => setPage((p) => Math.max(1, p - 1))}>
+              <Text style={styles.prevText}>Prev</Text>
+            </TouchableOpacity>
+            <View style={styles.pagesRow}>
+              {[1, 2, 3, 4].map((p) => (
+                <TouchableOpacity
+                  key={p}
+                  onPress={() => setPage(p)}
+                  style={[styles.pagePill, page === p && styles.pagePillActive]}
                 >
                   <Text
                     style={[
-                      styles.txBadgeText,
-                      isPaid
-                        ? styles.paidText
-                        : isPending
-                        ? styles.pendText
-                        : styles.unpaidText,
+                      styles.pageNum,
+                      page === p ? styles.pageNumActive : styles.pageNumIdle,
                     ]}
                   >
-                    {tx.status}
+                    {p}
                   </Text>
-                </View>
-              </View>
-              <Text style={styles.txMeta}>{tx.meta}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
-          );
-        })}
-
-        <View style={styles.paginationBar}>
-          <TouchableOpacity onPress={() => setPage((p) => Math.max(1, p - 1))}>
-            <Text style={styles.prevText}>Prev</Text>
-          </TouchableOpacity>
-          <View style={styles.pagesRow}>
-            {[1, 2, 3, 4].map((p) => (
-              <TouchableOpacity
-                key={p}
-                onPress={() => setPage(p)}
-                style={[styles.pagePill, page === p && styles.pagePillActive]}
-              >
-                <Text
-                  style={[
-                    styles.pageNum,
-                    page === p ? styles.pageNumActive : styles.pageNumIdle,
-                  ]}
-                >
-                  {p}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            <TouchableOpacity onPress={() => setPage((p) => Math.min(4, p + 1))}>
+              <Text style={styles.nextText}>Next</Text>
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={() => setPage((p) => Math.min(4, p + 1))}>
-            <Text style={styles.nextText}>Next</Text>
-          </TouchableOpacity>
-        </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

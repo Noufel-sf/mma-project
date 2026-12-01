@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useAdminModerationQueueQuery } from '@/hooks/queries/useAdminQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -30,37 +31,44 @@ export const AdminChallengeModerationQueueScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.heading}>Waiting for Approval (14)</Text>
+        <Text style={styles.heading}>Waiting for Approval ({queue.length})</Text>
 
-        {queue.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <View style={styles.topRow}>
-              <Text style={styles.titleText} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <View style={styles.pendingBadge}>
-                <Text style={styles.pendingText}>{item.status}</Text>
+        {queue.length === 0 ? (
+          <EmptyState
+            title="Moderation Queue Clear"
+            description="There are no challenges waiting for admin approval right now."
+          />
+        ) : (
+          queue.map((item) => (
+            <View key={item.id} style={styles.card}>
+              <View style={styles.topRow}>
+                <Text style={styles.titleText} numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <View style={styles.pendingBadge}>
+                  <Text style={styles.pendingText}>{item.status}</Text>
+                </View>
               </View>
-            </View>
 
-            <View style={{ gap: 2 }}>
-              <Text style={styles.metaText}>{item.providerAndFee}</Text>
-              <Text style={styles.metaText}>{item.submittedAgo}</Text>
-            </View>
+              <View style={{ gap: 2 }}>
+                <Text style={styles.metaText}>{item.providerAndFee}</Text>
+                <Text style={styles.metaText}>{item.submittedAgo}</Text>
+              </View>
 
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() =>
-                navigation.navigate('AdminChallengeReviewDetails', {
-                  challengeId: item.id,
-                })
-              }
-              style={styles.reviewBtn}
-            >
-              <Text style={styles.reviewBtnText}>Review Challenge</Text>
-            </TouchableOpacity>
-          </View>
-        ))}
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() =>
+                  navigation.navigate('AdminChallengeReviewDetails', {
+                    challengeId: item.id,
+                  })
+                }
+                style={styles.reviewBtn}
+              >
+                <Text style={styles.reviewBtnText}>Review Challenge</Text>
+              </TouchableOpacity>
+            </View>
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -72,15 +80,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 110,
     gap: 16,
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontSize: 20,
-    color: '#000000',
+    fontWeight: '700',
+    fontSize: 22,
+    color: '#0F172A',
   },
   card: {
     backgroundColor: '#FFFFFF',

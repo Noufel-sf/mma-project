@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useAdminActivityLogQuery } from '@/hooks/queries/useAdminQueries';
 
@@ -23,14 +24,21 @@ export const AdminActivityLogScreen: React.FC = () => {
       >
         <Text style={styles.heading}>Audit & Moderation Log</Text>
 
-        <View style={styles.card}>
-          {logs.map((entry) => (
-            <View key={entry.id} style={styles.logRow}>
-              <Text style={styles.logTitle}>{entry.title}</Text>
-              <Text style={styles.logMeta}>{entry.meta}</Text>
-            </View>
-          ))}
-        </View>
+        {logs.length === 0 ? (
+          <EmptyState
+            title="No Activity Recorded"
+            description="Platform audit and moderation events will appear here once recorded."
+          />
+        ) : (
+          <View style={styles.card}>
+            {logs.map((entry) => (
+              <View key={entry.id} style={styles.logRow}>
+                <Text style={styles.logTitle}>{entry.title}</Text>
+                <Text style={styles.logMeta}>{entry.meta}</Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         <Button
           title="Export Audit CSV"

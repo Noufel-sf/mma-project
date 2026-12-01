@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useParticipantParticipationsQuery } from '@/hooks/queries/useParticipantQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -44,45 +45,54 @@ export const ParticipantMyParticipationsScreen: React.FC = () => {
           Joined Challenges ({participations.length})
         </Text>
 
-        {participations.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            activeOpacity={0.85}
-            onPress={() => handleCardAction(item.cta, item.challengeId)}
-            style={styles.card}
-          >
-            <View style={styles.metaRow}>
-              <View style={styles.catBadge}>
-                <Text style={styles.catText}>{item.category}</Text>
-              </View>
-              <View
-                style={[
-                  styles.statusBadge,
-                  item.status === 'Closed' ? styles.closedBg : styles.pubBg,
-                ]}
-              >
-                <Text
+        {participations.length === 0 ? (
+          <EmptyState
+            title="No Joined Challenges"
+            description="You haven't joined any challenges yet. Explore open challenges to get started."
+            actionLabel="Browse Challenges"
+            onAction={() => navigation.navigate('Main', { screen: 'Feed' })}
+          />
+        ) : (
+          participations.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.85}
+              onPress={() => handleCardAction(item.cta, item.challengeId)}
+              style={styles.card}
+            >
+              <View style={styles.metaRow}>
+                <View style={styles.catBadge}>
+                  <Text style={styles.catText}>{item.category}</Text>
+                </View>
+                <View
                   style={[
-                    styles.statusText,
-                    item.status === 'Closed' ? styles.closedText : styles.pubText,
+                    styles.statusBadge,
+                    item.status === 'Closed' ? styles.closedBg : styles.pubBg,
                   ]}
                 >
-                  {item.status}
-                </Text>
+                  <Text
+                    style={[
+                      styles.statusText,
+                      item.status === 'Closed' ? styles.closedText : styles.pubText,
+                    ]}
+                  >
+                    {item.status}
+                  </Text>
+                </View>
               </View>
-            </View>
 
-            <Text style={styles.titleText}>{item.title}</Text>
-            <Text style={styles.metaText}>{item.meta}</Text>
+              <Text style={styles.titleText}>{item.title}</Text>
+              <Text style={styles.metaText}>{item.meta}</Text>
 
-            <View style={styles.footerRow}>
-              <Text style={styles.rewardStatus}>{item.rewardStatus}</Text>
-              <View style={styles.ctaPill}>
-                <Text style={styles.ctaPillText}>{item.cta}</Text>
+              <View style={styles.footerRow}>
+                <Text style={styles.rewardStatus}>{item.rewardStatus}</Text>
+                <View style={styles.ctaPill}>
+                  <Text style={styles.ctaPillText}>{item.cta}</Text>
+                </View>
               </View>
-            </View>
-          </TouchableOpacity>
-        ))}
+            </TouchableOpacity>
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -94,15 +104,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 110,
     gap: 16,
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontSize: 20,
-    color: '#000000',
+    fontWeight: '700',
+    fontSize: 22,
+    color: '#0F172A',
   },
   card: {
     backgroundColor: '#FFFFFF',

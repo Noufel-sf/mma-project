@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useParticipantHomeQuery } from '@/hooks/queries/useParticipantQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -187,7 +188,14 @@ export const ParticipantHomeScreen: React.FC = () => {
               </View>
             </View>
           </TouchableOpacity>
-        ) : null}
+        ) : (
+          <EmptyState
+            title="No Challenges Available"
+            description="No open challenges are published right now. Check back soon or explore your teams."
+            actionLabel="Browse Feed"
+            onAction={() => navigation.navigate('Main', { screen: 'Feed' })}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );

@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import {
   useMarkNotificationsReadMutation,
@@ -94,28 +95,35 @@ export const ProviderNotificationsScreen: React.FC = () => {
           })}
         </ScrollView>
 
-        {filtered.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            activeOpacity={0.85}
-            onPress={() => handleTapNotification(item.category)}
-            style={[
-              styles.notifCard,
-              item.unread ? styles.notifUnread : styles.notifRead,
-            ]}
-          >
-            <View style={styles.notifHeader}>
-              <View style={styles.notifTitleWrap}>
-                {item.unread ? <View style={styles.unreadDot} /> : null}
-                <Text style={styles.notifTitle} numberOfLines={1}>
-                  {item.title}
-                </Text>
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No Notifications"
+            description="You're all caught up! Alerts about submissions and challenge reviews will appear here."
+          />
+        ) : (
+          filtered.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.85}
+              onPress={() => handleTapNotification(item.category)}
+              style={[
+                styles.notifCard,
+                item.unread ? styles.notifUnread : styles.notifRead,
+              ]}
+            >
+              <View style={styles.notifHeader}>
+                <View style={styles.notifTitleWrap}>
+                  {item.unread ? <View style={styles.unreadDot} /> : null}
+                  <Text style={styles.notifTitle} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                </View>
+                <Text style={styles.timeText}>{item.timeAgo}</Text>
               </View>
-              <Text style={styles.timeText}>{item.timeAgo}</Text>
-            </View>
-            <Text style={styles.notifBody}>{item.body}</Text>
-          </TouchableOpacity>
-        ))}
+              <Text style={styles.notifBody}>{item.body}</Text>
+            </TouchableOpacity>
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );

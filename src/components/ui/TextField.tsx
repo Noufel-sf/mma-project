@@ -30,7 +30,7 @@ export const TextField: React.FC<TextFieldProps> = ({
   return (
     <View className={`w-full ${containerClassName}`}>
       {label ? (
-        <Text className="text-[13px] font-semibold text-[#374151] mb-1.5 ml-1">
+        <Text className="text-[13px] font-bold text-[#1F2937] mb-1.5 ml-1">
           {label}
         </Text>
       ) : null}

@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useProviderDashboardQuery } from '@/hooks/queries/useProviderQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -72,20 +73,20 @@ export const ProviderHomeScreen: React.FC = () => {
               <Text style={styles.kpiLabel}>Published</Text>
             </View>
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiValue}>{dashboard?.submissionsCount ?? 48}</Text>
+              <Text style={styles.kpiValue}>{dashboard?.submissionsCount ?? 0}</Text>
               <Text style={styles.kpiLabel}>Submissions</Text>
             </View>
           </View>
           <View style={styles.kpiRow}>
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>
-                {dashboard?.draftsAndReviewCount ?? 2}
+                {dashboard?.draftsAndReviewCount ?? 0}
               </Text>
               <Text style={styles.kpiLabel}>Drafts & Review</Text>
             </View>
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>
-                {dashboard?.evaluatedPercent ?? 68}%
+                {dashboard?.evaluatedPercent ?? 0}%
               </Text>
               <Text style={styles.kpiLabel}>Evaluated</Text>
             </View>
@@ -108,58 +109,67 @@ export const ProviderHomeScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        {challenges.slice(0, 3).map((item) => {
-          const isPublished = item.status === 'Published';
-          const isPending = item.status === 'Pending';
-          const isDraft = item.status === 'Draft';
+        {challenges.length === 0 ? (
+          <EmptyState
+            title="No Challenges Yet"
+            description="Create your first challenge to start receiving solutions from participants."
+            actionLabel="Create Challenge"
+            onAction={handleCreateChallenge}
+          />
+        ) : (
+          challenges.slice(0, 3).map((item) => {
+            const isPublished = item.status === 'Published';
+            const isPending = item.status === 'Pending';
+            const isDraft = item.status === 'Draft';
 
-          return (
-            <View key={item.id} style={styles.challengeCard}>
-              <View style={styles.cardTopRow}>
-                <Text style={styles.challengeTitle} numberOfLines={1}>
-                  {item.title}
-                </Text>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    isPublished
-                      ? styles.badgePublished
-                      : isPending
-                      ? styles.badgePending
-                      : styles.badgeDraft,
-                  ]}
-                >
-                  <Text
+            return (
+              <View key={item.id} style={styles.challengeCard}>
+                <View style={styles.cardTopRow}>
+                  <Text style={styles.challengeTitle} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <View
                     style={[
-                      styles.statusBadgeText,
+                      styles.statusBadge,
                       isPublished
-                        ? styles.badgeTextPublished
+                        ? styles.badgePublished
                         : isPending
-                        ? styles.badgeTextPending
-                        : styles.badgeTextDraft,
+                        ? styles.badgePending
+                        : styles.badgeDraft,
                     ]}
                   >
-                    {isPending ? 'Pending Review' : item.status}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.statusBadgeText,
+                        isPublished
+                          ? styles.badgeTextPublished
+                          : isPending
+                          ? styles.badgeTextPending
+                          : styles.badgeTextDraft,
+                      ]}
+                    >
+                      {isPending ? 'Pending Review' : item.status}
+                    </Text>
+                  </View>
                 </View>
-              </View>
 
-              <Text style={styles.challengeMeta}>
-                {item.category} · {item.teamsCount} Teams · {item.submissionsCount} Submissions
-              </Text>
-
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() => handleOpenChallenge(item.id, isDraft)}
-                style={styles.cardActionButton}
-              >
-                <Text style={styles.cardActionText}>
-                  {isDraft ? 'Continue Edit' : 'Manage'}
+                <Text style={styles.challengeMeta}>
+                  {item.category} · {item.teamsCount} Teams · {item.submissionsCount} Submissions
                 </Text>
-              </TouchableOpacity>
-            </View>
-          );
-        })}
+
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => handleOpenChallenge(item.id, isDraft)}
+                  style={styles.cardActionButton}
+                >
+                  <Text style={styles.cardActionText}>
+                    {isDraft ? 'Continue Edit' : 'Manage'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -171,8 +181,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 120,
     gap: 16,
   },

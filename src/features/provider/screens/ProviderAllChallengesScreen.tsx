@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useProviderChallengesQuery } from '@/hooks/queries/useProviderQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -131,51 +132,63 @@ export const ProviderAllChallengesScreen: React.FC = () => {
         </ScrollView>
 
         {/* Challenge Cards */}
-        {challenges.map((item) => {
-          const isPublished = item.status === 'Published';
-          const isPending = item.status === 'Pending';
+        {challenges.length === 0 ? (
+          <EmptyState
+            title="No Challenges Created"
+            description="You haven't created any challenges yet, or none match your selected filters."
+            actionLabel="Create Challenge"
+            onAction={() => {
+              dispatch(resetProviderDraft());
+              navigation.navigate('ProviderCreateStep1');
+            }}
+          />
+        ) : (
+          challenges.map((item) => {
+            const isPublished = item.status === 'Published';
+            const isPending = item.status === 'Pending';
 
-          return (
-            <TouchableOpacity
-              key={item.id}
-              activeOpacity={0.85}
-              onPress={() => handleOpenDetails(item.id)}
-              style={styles.challengeCard}
-            >
-              <View style={styles.cardHeader}>
-                <Text style={styles.categoryLabel}>{item.category}</Text>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    isPublished
-                      ? styles.badgePublished
-                      : isPending
-                      ? styles.badgePending
-                      : styles.badgeDraft,
-                  ]}
-                >
-                  <Text
+            return (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.85}
+                onPress={() => handleOpenDetails(item.id)}
+                style={styles.challengeCard}
+              >
+                <View style={styles.cardHeader}>
+                  <Text style={styles.categoryLabel}>{item.category}</Text>
+                  <View
                     style={[
-                      styles.statusBadgeText,
+                      styles.statusBadge,
                       isPublished
-                        ? styles.badgeTextPublished
+                        ? styles.badgePublished
                         : isPending
-                        ? styles.badgeTextPending
-                        : styles.badgeTextDraft,
+                        ? styles.badgePending
+                        : styles.badgeDraft,
                     ]}
                   >
-                    {isPending ? 'Pending Review' : item.status}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.statusBadgeText,
+                        isPublished
+                          ? styles.badgeTextPublished
+                          : isPending
+                          ? styles.badgeTextPending
+                          : styles.badgeTextDraft,
+                      ]}
+                    >
+                      {isPending ? 'Pending Review' : item.status}
+                    </Text>
+                  </View>
                 </View>
-              </View>
 
-              <Text style={styles.challengeTitle}>{item.title}</Text>
-              <Text style={styles.challengeMeta}>
-                {item.teamsCount} Teams · {item.submissionsCount} Submissions · {item.closesLabel}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+                <Text style={styles.challengeTitle}>{item.title}</Text>
+                <Text style={styles.challengeMeta}>
+                  {item.teamsCount} Teams · {item.submissionsCount} Submissions · {item.closesLabel}
+                </Text>
+              </TouchableOpacity>
+            );
+          })
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -187,10 +200,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 120,
-    gap: 14,
+    gap: 16,
   },
   searchBox: {
     flexDirection: 'row',

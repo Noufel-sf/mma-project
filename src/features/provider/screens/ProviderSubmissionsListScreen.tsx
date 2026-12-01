@@ -12,6 +12,7 @@ import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useProviderSubmissionsQuery } from '@/hooks/queries/useProviderQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -72,53 +73,60 @@ export const ProviderSubmissionsListScreen: React.FC = () => {
           Received Solutions ({filtered.length})
         </Text>
 
-        {filtered.map((item) => {
-          const isScored = item.status === 'Scored';
-          const isReview = item.status === 'Review';
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No Submissions Yet"
+            description="No participant solutions have been submitted for this challenge yet."
+          />
+        ) : (
+          filtered.map((item) => {
+            const isScored = item.status === 'Scored';
+            const isReview = item.status === 'Review';
 
-          return (
-            <View key={item.id} style={styles.card}>
-              <View style={styles.cardTopRow}>
-                <Text style={styles.teamName} numberOfLines={1}>
-                  {item.teamName}
-                </Text>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    isScored
-                      ? styles.badgeScored
-                      : isReview
-                      ? styles.badgeReview
-                      : styles.badgeSubmitted,
-                  ]}
-                >
-                  <Text
+            return (
+              <View key={item.id} style={styles.card}>
+                <View style={styles.cardTopRow}>
+                  <Text style={styles.teamName} numberOfLines={1}>
+                    {item.teamName}
+                  </Text>
+                  <View
                     style={[
-                      styles.badgeText,
+                      styles.statusBadge,
                       isScored
-                        ? styles.textScored
+                        ? styles.badgeScored
                         : isReview
-                        ? styles.textReview
-                        : styles.textSubmitted,
+                        ? styles.badgeReview
+                        : styles.badgeSubmitted,
                     ]}
                   >
-                    {isScored ? 'Scored' : isReview ? 'Under Review' : 'Submitted'}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.badgeText,
+                        isScored
+                          ? styles.textScored
+                          : isReview
+                          ? styles.textReview
+                          : styles.textSubmitted,
+                      ]}
+                    >
+                      {isScored ? 'Scored' : isReview ? 'Under Review' : 'Submitted'}
+                    </Text>
+                  </View>
                 </View>
+
+                <Text style={styles.summaryText}>{item.summaryText}</Text>
+
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => handleEvaluate(item.id)}
+                  style={styles.ghostButton}
+                >
+                  <Text style={styles.ghostButtonText}>Evaluate Solution</Text>
+                </TouchableOpacity>
               </View>
-
-              <Text style={styles.summaryText}>{item.summaryText}</Text>
-
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() => handleEvaluate(item.id)}
-                style={styles.ghostButton}
-              >
-                <Text style={styles.ghostButtonText}>Evaluate Solution</Text>
-              </TouchableOpacity>
-            </View>
-          );
-        })}
+            );
+          })
+        )}
       </ScrollView>
     </SafeAreaView>
   );

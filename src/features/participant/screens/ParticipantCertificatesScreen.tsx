@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useParticipantCertificatesQuery } from '@/hooks/queries/useParticipantQueries';
 
@@ -46,35 +47,42 @@ export const ParticipantCertificatesScreen: React.FC = () => {
           Earned Certificates ({certificates.length})
         </Text>
 
-        {certificates.map((cert) => (
-          <View key={cert.id} style={styles.card}>
-            <View style={styles.verifiedBadge}>
-              <Text style={styles.verifiedText}>VERIFIED CREDENTIAL</Text>
-            </View>
-            <Text style={styles.certTitle}>{cert.title}</Text>
-            <View style={{ gap: 2 }}>
-              <Text style={styles.certMeta}>{cert.issuerAndChallenge}</Text>
-              <Text style={styles.certMeta}>{cert.issuedLabel}</Text>
-            </View>
+        {certificates.length === 0 ? (
+          <EmptyState
+            title="No Certificates Yet"
+            description="Complete challenges and earn awards to unlock verified credentials here."
+          />
+        ) : (
+          certificates.map((cert) => (
+            <View key={cert.id} style={styles.card}>
+              <View style={styles.verifiedBadge}>
+                <Text style={styles.verifiedText}>VERIFIED CREDENTIAL</Text>
+              </View>
+              <Text style={styles.certTitle}>{cert.title}</Text>
+              <View style={{ gap: 2 }}>
+                <Text style={styles.certMeta}>{cert.issuerAndChallenge}</Text>
+                <Text style={styles.certMeta}>{cert.issuedLabel}</Text>
+              </View>
 
-            <View style={styles.actionsRow}>
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() => handleDownload(cert.title)}
-                style={styles.downloadBtn}
-              >
-                <Text style={styles.downloadText}>Download PDF</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() => handleShare(cert.title)}
-                style={styles.shareBtn}
-              >
-                <Text style={styles.shareText}>Share Link</Text>
-              </TouchableOpacity>
+              <View style={styles.actionsRow}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => handleDownload(cert.title)}
+                  style={styles.downloadBtn}
+                >
+                  <Text style={styles.downloadText}>Download PDF</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => handleShare(cert.title)}
+                  style={styles.shareBtn}
+                >
+                  <Text style={styles.shareText}>Share Link</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        ))}
+          ))
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -86,15 +94,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 110,
     gap: 16,
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontSize: 20,
-    color: '#000000',
+    fontWeight: '700',
+    fontSize: 22,
+    color: '#0F172A',
   },
   card: {
     backgroundColor: '#FFFFFF',

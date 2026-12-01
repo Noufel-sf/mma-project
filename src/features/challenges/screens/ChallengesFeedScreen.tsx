@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useChallengesQuery } from '@/hooks/queries/useChallengesQueries';
 import { Search, SlidersHorizontal } from 'lucide-react-native';
 
@@ -121,72 +122,98 @@ export const ChallengesFeedScreen: React.FC<Props> = ({ navigation }) => {
         ) : null}
 
         <View className="gap-[16px]">
-          {filtered.map((item) => {
-            const isClosed = item.status === 'Closed';
-            return (
-              <TouchableOpacity
-                key={item.id}
-                activeOpacity={0.88}
-                onPress={() => navigation.navigate('ChallengeDetail', { challengeId: item.id })}
-                className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[12px]"
-                style={{
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.04,
-                  shadowRadius: 10,
-                  elevation: 2,
-                }}
-              >
-                <View className="flex-row items-center justify-between">
-                  <View className="bg-[#EBE5F7] px-[10px] py-[4px] rounded-full">
-                    <Text className="text-[#7E5DF6] text-[12px] font-semibold">
-                      {item.category}
-                    </Text>
-                  </View>
-                  <View
-                    className="px-[10px] py-[4px] rounded-full"
-                    style={{
-                      backgroundColor: isClosed
-                        ? 'rgba(107, 114, 128, 0.14)'
-                        : 'rgba(22, 163, 74, 0.14)',
-                    }}
-                  >
-                    <Text
-                      className="text-[12px] font-semibold"
-                      style={{ color: isClosed ? '#6B7280' : '#16A34A' }}
+          {!isLoading && filtered.length === 0 ? (
+            <EmptyState
+              title="No Challenges Found"
+              description={
+                searchQuery.trim() || selectedFilter !== 'All'
+                  ? 'No challenges match your current search or filter.'
+                  : 'There are no published challenges right now. Pull down to refresh.'
+              }
+              actionLabel={
+                searchQuery.trim() || selectedFilter !== 'All'
+                  ? 'Reset Filters'
+                  : 'Refresh'
+              }
+              onAction={() => {
+                if (searchQuery.trim() || selectedFilter !== 'All') {
+                  setSearchQuery('');
+                  setSelectedFilter('All');
+                  setPage(1);
+                } else {
+                  refetch();
+                }
+              }}
+            />
+          ) : (
+            filtered.map((item) => {
+              const isClosed = item.status === 'Closed';
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  activeOpacity={0.88}
+                  onPress={() => navigation.navigate('ChallengeDetail', { challengeId: item.id })}
+                  className="bg-white border border-[#E8EFF3] rounded-[24px] p-[18px] gap-[12px]"
+                  style={{
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.04,
+                    shadowRadius: 10,
+                    elevation: 2,
+                  }}
+                >
+                  <View className="flex-row items-center justify-between">
+                    <View className="bg-[#EBE5F7] px-[10px] py-[4px] rounded-full">
+                      <Text className="text-[#7E5DF6] text-[12px] font-semibold">
+                        {item.category}
+                      </Text>
+                    </View>
+                    <View
+                      className="px-[10px] py-[4px] rounded-full"
+                      style={{
+                        backgroundColor: isClosed
+                          ? 'rgba(107, 114, 128, 0.14)'
+                          : 'rgba(22, 163, 74, 0.14)',
+                      }}
                     >
-                      {item.status}
-                    </Text>
+                      <Text
+                        className="text-[12px] font-semibold"
+                        style={{ color: isClosed ? '#6B7280' : '#16A34A' }}
+                      >
+                        {item.status}
+                      </Text>
+                    </View>
                   </View>
-                </View>
 
-                <Text className="text-[18px] font-bold text-black">
-                  {item.title}
-                </Text>
-
-                <Text className="text-[13px] font-medium text-[#5A6270]">
-                  by {item.providerName} · Deadline {item.deadline}
-                </Text>
-
-                <View className="flex-row items-center justify-between pt-1">
-                  <Text className="text-[14px] font-bold text-[#7E5DF6]">
-                    {item.reward}
+                  <Text className="text-[18px] font-bold text-black">
+                    {item.title}
                   </Text>
-                  <View className="bg-[#7E5DF6] px-[14px] py-[6px] rounded-full">
-                    <Text className="text-white text-[13px] font-semibold">
-                      {isClosed ? 'View Archive' : 'View Details'}
+
+                  <Text className="text-[13px] font-medium text-[#5A6270]">
+                    by {item.providerName} · Deadline {item.deadline}
+                  </Text>
+
+                  <View className="flex-row items-center justify-between pt-1">
+                    <Text className="text-[14px] font-bold text-[#7E5DF6]">
+                      {item.reward}
                     </Text>
+                    <View className="bg-[#7E5DF6] px-[14px] py-[6px] rounded-full">
+                      <Text className="text-white text-[13px] font-semibold">
+                        {isClosed ? 'View Archive' : 'View Details'}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+                </TouchableOpacity>
+              );
+            })
+          )}
         </View>
 
-        <View
-          className="bg-white border border-[#E8EFF3] rounded-[20px] px-[14px] flex-row items-center justify-between"
-          style={{ height: 44 }}
-        >
+        {filtered.length > 0 ? (
+          <View
+            className="bg-white border border-[#E8EFF3] rounded-[20px] px-[14px] flex-row items-center justify-between"
+            style={{ height: 44 }}
+          >
           <TouchableOpacity onPress={() => setPage((p) => Math.max(1, p - 1))}>
             <Text className="text-[13px] font-semibold text-[#9CA3AF]">Prev</Text>
           </TouchableOpacity>
@@ -214,7 +241,8 @@ export const ChallengesFeedScreen: React.FC<Props> = ({ navigation }) => {
           <TouchableOpacity onPress={() => setPage((p) => Math.min(totalPages, p + 1))}>
             <Text className="text-[13px] font-semibold text-[#7E5DF6]">Next</Text>
           </TouchableOpacity>
-        </View>
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

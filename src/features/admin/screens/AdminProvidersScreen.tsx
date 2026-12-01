@@ -13,6 +13,7 @@ import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useAdminProvidersQuery } from '@/hooks/queries/useAdminQueries';
 import { RootStackParamList } from '@/navigation/types';
@@ -110,7 +111,13 @@ export const AdminProvidersScreen: React.FC = () => {
           </Text>
         )}
 
-        {filtered.map((item) => {
+        {filtered.length === 0 ? (
+          <EmptyState
+            title={`No ${activeTab} Providers`}
+            description={`There are no provider accounts in "${activeTab}" right now.`}
+          />
+        ) : (
+          filtered.map((item) => {
           const tone = badgeStyles(item.badgeTone);
           return (
             <View key={item.id} style={styles.card}>
@@ -191,7 +198,8 @@ export const AdminProvidersScreen: React.FC = () => {
               )}
             </View>
           );
-        })}
+          })
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -203,8 +211,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 120,
     gap: 12,
   },

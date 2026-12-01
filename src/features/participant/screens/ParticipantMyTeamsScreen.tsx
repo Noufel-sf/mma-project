@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import {
   useParticipantInvitationsQuery,
@@ -46,25 +47,34 @@ export const ParticipantMyTeamsScreen: React.FC = () => {
 
         <Text style={styles.heading}>Your Teams ({teams.length})</Text>
 
-        {teams.map((team) => (
-          <TouchableOpacity
-            key={team.id}
-            activeOpacity={0.85}
-            onPress={() =>
-              navigation.navigate('ParticipantTeamDetails', { teamId: team.id })
-            }
-            style={styles.card}
-          >
-            <View style={styles.topRow}>
-              <Text style={styles.teamName}>{team.name}</Text>
-              <View style={styles.roleBadge}>
-                <Text style={styles.roleBadgeText}>{team.role}</Text>
+        {teams.length === 0 ? (
+          <EmptyState
+            title="No Teams Yet"
+            description="You haven't created or joined any challenge teams yet."
+            actionLabel="Create a Team"
+            onAction={() => navigation.navigate('ParticipantCreateTeam')}
+          />
+        ) : (
+          teams.map((team) => (
+            <TouchableOpacity
+              key={team.id}
+              activeOpacity={0.85}
+              onPress={() =>
+                navigation.navigate('ParticipantTeamDetails', { teamId: team.id })
+              }
+              style={styles.card}
+            >
+              <View style={styles.topRow}>
+                <Text style={styles.teamName}>{team.name}</Text>
+                <View style={styles.roleBadge}>
+                  <Text style={styles.roleBadgeText}>{team.role}</Text>
+                </View>
               </View>
-            </View>
-            <Text style={styles.challengeLine}>{team.challengeTitle}</Text>
-            <Text style={styles.membersLine}>{team.membersSummary}</Text>
-          </TouchableOpacity>
-        ))}
+              <Text style={styles.challengeLine}>{team.challengeTitle}</Text>
+              <Text style={styles.membersLine}>{team.membersSummary}</Text>
+            </TouchableOpacity>
+          ))
+        )}
 
         {pendingInvitation ? (
           <View style={styles.inviteCard}>
@@ -94,8 +104,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 120,
     gap: 16,
   },
