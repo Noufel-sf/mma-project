@@ -111,11 +111,9 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               />
 
               {serverError ? (
-                <View className="w-full rounded-[12px] bg-[#FEE2E2] border border-[#FCA5A5] px-3.5 py-2.5">
-                  <Text className="text-[13px] font-medium text-[#DC2626]">
-                    {serverError}
-                  </Text>
-                </View>
+                <Text className="text-red-500 text-xs mt-1 ml-4 font-medium">
+                  {serverError}
+                </Text>
               ) : null}
 
               <View className="w-full flex-row items-center justify-end gap-[4px]">

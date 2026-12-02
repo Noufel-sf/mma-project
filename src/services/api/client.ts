@@ -58,7 +58,67 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
-export async function apiRequest<T>(
+export function toFriendlyErrorMessage(
+  status: number,
+  rawMessage: string,
+  path: string
+): string {
+  const lower = rawMessage.toLowerCase();
+
+  if (
+    status === 401 ||
+    lower.includes('bad credentials') ||
+    lower.includes('invalid credentials') ||
+    lower.includes('invalid email or password') ||
+    lower.includes('wrong password') ||
+    (path.includes('/auth/login') && status >= 400 && status < 500)
+  ) {
+    return 'Incorrect email or password.';
+  }
+
+  if (
+    status === 409 ||
+    lower.includes('already exists') ||
+    lower.includes('already registered') ||
+    lower.includes('duplicate')
+  ) {
+    return 'An account with this email already exists.';
+  }
+
+  if (status === 400) {
+    if (lower.includes('password')) {
+      return 'Password must be at least 8 characters.';
+    }
+    if (lower.includes('email')) {
+      return 'Please enter a valid email address.';
+    }
+    return 'Please check your input and try again.';
+  }
+
+  if (status === 403) {
+    return "You don't have permission to perform this action.";
+  }
+
+  if (status === 404) {
+    return 'Requested item could not be found.';
+  }
+
+  if (status === 408) {
+    return 'Request timed out. Please try again.';
+  }
+
+  if (status >= 500) {
+    return 'Something went wrong on our end. Please try again later.';
+  }
+
+  if (status === 0) {
+    return 'Unable to connect. Please check your internet connection.';
+  }
+
+  return 'Something went wrong. Please try again.';
+}
+
+async function apiRequest<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
@@ -148,7 +208,12 @@ export async function apiRequest<T>(
         message = payload.trim();
       }
 
-      throw new ApiError(response.status, message, code, payload);
+      throw new ApiError(
+        response.status,
+        toFriendlyErrorMessage(response.status, message, path),
+        code,
+        payload
+      );
     }
 
     return payload as T;
@@ -157,13 +222,11 @@ export async function apiRequest<T>(
       throw error;
     }
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new ApiError(408, 'Request timed out. Please check your connection.');
+      throw new ApiError(408, 'Request timed out. Please try again.');
     }
     throw new ApiError(
       0,
-      error instanceof Error
-        ? error.message
-        : 'Network error. Unable to reach the server.'
+      'Unable to connect. Please check your internet connection.'
     );
   } finally {
     clearTimeout(timeoutId);
