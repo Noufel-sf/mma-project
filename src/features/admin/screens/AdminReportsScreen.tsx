@@ -17,6 +17,7 @@ import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import {
+  useAdminActionReportMutation,
   useAdminReportsQuery,
   useAdminSendNotificationMutation,
 } from '@/hooks/queries/useAdminQueries';
@@ -27,21 +28,16 @@ type AudienceType = 'User (Participant)' | 'Challenge Provider' | 'All Users';
 export const AdminReportsScreen: React.FC = () => {
   const navigation = useNavigation();
   const { data: reports = [] } = useAdminReportsQuery();
+  const actionReportMutation = useAdminActionReportMutation();
   const sendNotifMutation = useAdminSendNotificationMutation();
 
   const [tab, setTab] = useState<ReportTab>('Open');
   const [search, setSearch] = useState('');
   const [audience, setAudience] =
     useState<AudienceType>('User (Participant)');
-  const [recipient, setRecipient] = useState(
-    'Amina Benali · amina.benali@point43.dz'
-  );
-  const [notifTitle, setNotifTitle] = useState(
-    'Report #REP-110 Review Update'
-  );
-  const [notifBody, setNotifBody] = useState(
-    'Administration reviewed your benchmark proof and reopened scoring evaluation.'
-  );
+  const [recipient, setRecipient] = useState('');
+  const [notifTitle, setNotifTitle] = useState('');
+  const [notifBody, setNotifBody] = useState('');
 
   const openReports = reports.filter(
     (r) => r.status === 'New' || r.status === 'Open'
@@ -143,24 +139,60 @@ export const AdminReportsScreen: React.FC = () => {
                 <View style={styles.actionRow}>
                   <TouchableOpacity
                     onPress={() =>
-                      Alert.alert('Investigate', `Opened ${item.codeTitle}.`)
+                      actionReportMutation.mutate(
+                        { id: item.id, action: 'investigate' },
+                        {
+                          onSuccess: () =>
+                            Alert.alert('Investigate', `Opened ${item.codeTitle}.`),
+                          onError: (err) =>
+                            Alert.alert(
+                              'Error',
+                              err instanceof Error ? err.message : 'Unable to update report.'
+                            ),
+                        }
+                      )
                     }
+                    disabled={actionReportMutation.isPending}
                     style={styles.investigateBtn}
                   >
                     <Text style={styles.investigateText}>Investigate</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>
-                      Alert.alert('Resolved', `Marked ${item.codeTitle} resolved.`)
+                      actionReportMutation.mutate(
+                        { id: item.id, action: 'resolve' },
+                        {
+                          onSuccess: () =>
+                            Alert.alert('Resolved', `Marked ${item.codeTitle} resolved.`),
+                          onError: (err) =>
+                            Alert.alert(
+                              'Error',
+                              err instanceof Error ? err.message : 'Unable to resolve report.'
+                            ),
+                        }
+                      )
                     }
+                    disabled={actionReportMutation.isPending}
                     style={styles.resolveBtn}
                   >
                     <Text style={styles.resolveText}>Resolve</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>
-                      Alert.alert('Closed', `Closed ${item.codeTitle}.`)
+                      actionReportMutation.mutate(
+                        { id: item.id, action: 'close' },
+                        {
+                          onSuccess: () =>
+                            Alert.alert('Closed', `Closed ${item.codeTitle}.`),
+                          onError: (err) =>
+                            Alert.alert(
+                              'Error',
+                              err instanceof Error ? err.message : 'Unable to close report.'
+                            ),
+                        }
+                      )
                     }
+                    disabled={actionReportMutation.isPending}
                     style={styles.closeBtn}
                   >
                     <Text style={styles.closeText}>Close</Text>

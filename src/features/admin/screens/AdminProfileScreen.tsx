@@ -15,6 +15,11 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { Button } from '@/components/ui/Button';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
+import { TextField } from '@/components/ui/TextField';
+import {
+  useAdminPublicationFeeQuery,
+  useAdminUpdatePublicationFeeMutation,
+} from '@/hooks/queries/useAdminQueries';
 import { RootStackParamList } from '@/navigation/types';
 import { useAppDispatch } from '@/store/hooks';
 import { logout } from '@/store/slices/authSlice';
@@ -25,11 +30,14 @@ type ProfileTab = 'profile' | 'appdata';
 export const AdminProfileScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
+  const { data: pubFee } = useAdminPublicationFeeQuery();
+  const updateFeeMutation = useAdminUpdatePublicationFeeMutation();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('profile');
   const [twoFactor, setTwoFactor] = useState(true);
   const [auditAlerts, setAuditAlerts] = useState(true);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [feeInput, setFeeInput] = useState<string | null>(null);
 
   const handleLogout = async () => {
     await tokenStorage.clearTokens();
@@ -202,9 +210,21 @@ export const AdminProfileScreen: React.FC = () => {
             <View style={styles.card}>
               <Text style={styles.sectionTitle}>General App Config</Text>
               <View style={styles.row}>
-                <Text style={styles.label}>Challenge Pub Fee</Text>
-                <Text style={styles.val}>15,000 DZD</Text>
+                <Text style={styles.label}>Current Pub Fee</Text>
+                <Text style={styles.val}>
+                  {pubFee ? `${pubFee.amount.toLocaleString()} ${pubFee.currency}` : '--'}
+                </Text>
               </View>
+              <TextField
+                label="Update Challenge Publication Fee"
+                placeholder="e.g. 15000"
+                value={
+                  feeInput ??
+                  (pubFee?.amount !== undefined ? String(pubFee.amount) : '')
+                }
+                onChangeText={setFeeInput}
+                keyboardType="numeric"
+              />
               <View style={styles.row}>
                 <Text style={styles.label}>Maintenance Mode</Text>
                 <Switch
@@ -218,9 +238,29 @@ export const AdminProfileScreen: React.FC = () => {
 
             <Button
               title="Save App Configuration"
-              onPress={() =>
-                Alert.alert('Saved', 'Platform configuration updated.')
-              }
+              loading={updateFeeMutation.isPending}
+              onPress={() => {
+                const rawFee =
+                  feeInput ??
+                  (pubFee?.amount !== undefined ? String(pubFee.amount) : '');
+                const amount = Number(rawFee);
+                if (!rawFee.trim() || !Number.isFinite(amount) || amount < 0) {
+                  Alert.alert('Invalid Fee', 'Please enter a valid numeric fee amount.');
+                  return;
+                }
+                updateFeeMutation.mutate(
+                  { amount, currency: pubFee?.currency ?? 'DZD' },
+                  {
+                    onSuccess: () =>
+                      Alert.alert('Saved', 'Publication fee updated on server.'),
+                    onError: (err) =>
+                      Alert.alert(
+                        'Save Failed',
+                        err instanceof Error ? err.message : 'Unable to update fee.'
+                      ),
+                  }
+                );
+              }}
               fullWidth
               size="lg"
             />

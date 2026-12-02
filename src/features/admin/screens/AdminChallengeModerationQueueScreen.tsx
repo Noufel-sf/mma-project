@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -15,15 +15,27 @@ import { ProviderHeader } from '@/components/ui/ProviderHeader';
 import { useAdminModerationQueueQuery } from '@/hooks/queries/useAdminQueries';
 import { RootStackParamList } from '@/navigation/types';
 
+type ChallengeFilter = 'ALL' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' | 'DRAFT';
+
+const FILTERS: Array<{ key: ChallengeFilter; label: string }> = [
+  { key: 'ALL', label: 'All' },
+  { key: 'PENDING_REVIEW', label: 'Pending Review' },
+  { key: 'PUBLISHED', label: 'Published' },
+  { key: 'REJECTED', label: 'Rejected' },
+  { key: 'DRAFT', label: 'Draft' },
+];
+
 export const AdminChallengeModerationQueueScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { data: queue = [] } = useAdminModerationQueueQuery();
+  const [statusFilter, setStatusFilter] = useState<ChallengeFilter>('ALL');
+  const { data: queue = [], isLoading } = useAdminModerationQueueQuery(statusFilter);
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <BackgroundGlow variant="default" />
       <ProviderHeader
-        title="Moderation Queue"
+        title="Admin Challenges"
+        showBack={navigation.canGoBack()}
         bellRoute="AdminNotifications"
       />
 
@@ -31,43 +43,97 @@ export const AdminChallengeModerationQueueScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.heading}>Waiting for Approval ({queue.length})</Text>
+        <Text style={styles.heading}>
+          Challenges ({queue.length})
+        </Text>
 
-        {queue.length === 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsRow}
+        >
+          {FILTERS.map((f) => {
+            const active = statusFilter === f.key;
+            return (
+              <TouchableOpacity
+                key={f.key}
+                onPress={() => setStatusFilter(f.key)}
+                style={[styles.chip, active ? styles.chipActive : styles.chipIdle]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    active ? styles.chipTextActive : styles.chipTextIdle,
+                  ]}
+                >
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {!isLoading && queue.length === 0 ? (
           <EmptyState
-            title="Moderation Queue Clear"
-            description="There are no challenges waiting for admin approval right now."
+            title="No Challenges Found"
+            description="No challenges match this status filter right now."
+            actionLabel={statusFilter !== 'ALL' ? 'Show All Challenges' : undefined}
+            onAction={statusFilter !== 'ALL' ? () => setStatusFilter('ALL') : undefined}
           />
         ) : (
-          queue.map((item) => (
-            <View key={item.id} style={styles.card}>
-              <View style={styles.topRow}>
-                <Text style={styles.titleText} numberOfLines={1}>
-                  {item.title}
-                </Text>
-                <View style={styles.pendingBadge}>
-                  <Text style={styles.pendingText}>{item.status}</Text>
+          queue.map((item) => {
+            const isApproved = item.status === 'Approved';
+            const isRejected = item.status === 'Rejected';
+            return (
+              <View key={item.id} style={styles.card}>
+                <View style={styles.topRow}>
+                  <Text style={styles.titleText} numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <View
+                    style={[
+                      styles.pendingBadge,
+                      isApproved
+                        ? styles.approvedBadge
+                        : isRejected
+                        ? styles.rejectedBadge
+                        : null,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.pendingText,
+                        isApproved
+                          ? styles.approvedText
+                          : isRejected
+                          ? styles.rejectedText
+                          : null,
+                      ]}
+                    >
+                      {item.status}
+                    </Text>
+                  </View>
                 </View>
-              </View>
 
-              <View style={{ gap: 2 }}>
-                <Text style={styles.metaText}>{item.providerAndFee}</Text>
-                <Text style={styles.metaText}>{item.submittedAgo}</Text>
-              </View>
+                <View style={{ gap: 2 }}>
+                  <Text style={styles.metaText}>{item.providerAndFee}</Text>
+                  <Text style={styles.metaText}>{item.submittedAgo}</Text>
+                </View>
 
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() =>
-                  navigation.navigate('AdminChallengeReviewDetails', {
-                    challengeId: item.id,
-                  })
-                }
-                style={styles.reviewBtn}
-              >
-                <Text style={styles.reviewBtnText}>Review Challenge</Text>
-              </TouchableOpacity>
-            </View>
-          ))
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() =>
+                    navigation.navigate('AdminChallengeReviewDetails', {
+                      challengeId: item.id,
+                    })
+                  }
+                  style={styles.reviewBtn}
+                >
+                  <Text style={styles.reviewBtnText}>Review Challenge</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })
         )}
       </ScrollView>
     </SafeAreaView>
@@ -82,7 +148,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 24,
     paddingTop: 12,
-    paddingBottom: 110,
+    paddingBottom: 120,
     gap: 16,
   },
   heading: {
@@ -90,6 +156,34 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 22,
     color: '#0F172A',
+  },
+  chipsRow: {
+    gap: 8,
+  },
+  chip: {
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    justifyContent: 'center',
+  },
+  chipActive: {
+    backgroundColor: '#7E5DF6',
+  },
+  chipIdle: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  chipText: {
+    fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
+    fontSize: 12.5,
+  },
+  chipTextActive: {
+    color: '#FFFFFF',
+  },
+  chipTextIdle: {
+    color: '#111827',
   },
   card: {
     backgroundColor: '#FFFFFF',
@@ -123,11 +217,23 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 9999,
   },
+  approvedBadge: {
+    backgroundColor: '#DCFCE7',
+  },
+  rejectedBadge: {
+    backgroundColor: '#FEE2E2',
+  },
   pendingText: {
     fontFamily: 'Changa-SemiBold',
     fontWeight: '700',
     fontSize: 12,
-    color: '#000000',
+    color: '#1E3A8A',
+  },
+  approvedText: {
+    color: '#15803D',
+  },
+  rejectedText: {
+    color: '#DC2626',
   },
   metaText: {
     fontFamily: 'Cairo-Regular',
@@ -143,9 +249,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   reviewBtnText: {
-    fontFamily: 'Cairo-Medium',
-    fontWeight: '600',
-    fontSize: 16,
+    fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
+    fontSize: 13,
     color: '#FFFFFF',
   },
 });

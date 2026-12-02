@@ -23,32 +23,32 @@ export const AdminHomeScreen: React.FC = () => {
 
   const kpis = [
     {
-      value: dashboard?.totalRevenues ?? '1.84M DZD',
+      value: dashboard?.totalRevenues ?? '0 DZD',
       label: 'Total Revenues',
       color: '#5E38F4',
     },
     {
-      value: dashboard?.netProfits ?? '412.5K DZD',
+      value: dashboard?.netProfits ?? '0 DZD',
       label: 'Net Profits',
       color: '#059669',
     },
     {
-      value: dashboard?.totalOrders ?? '1,248',
+      value: dashboard?.totalOrders ?? '0',
       label: 'Total Orders',
       color: '#111827',
     },
     {
-      value: dashboard?.paymentSuccess ?? '99.1%',
+      value: dashboard?.paymentSuccess ?? '0%',
       label: 'Payment Success',
       color: '#059669',
     },
     {
-      value: dashboard?.totalUsers ?? '4,892',
+      value: dashboard?.totalUsers ?? '0',
       label: 'Total Users',
       color: '#111827',
     },
     {
-      value: dashboard?.openReports ?? '6 Open',
+      value: dashboard?.openReports ?? '0 Open',
       label: 'Open Reports',
       color: '#DC2626',
     },
@@ -94,7 +94,7 @@ export const AdminHomeScreen: React.FC = () => {
             <Text style={styles.chartTitle}>Platform Statistics</Text>
             <View style={styles.momBadge}>
               <Text style={styles.momText}>
-                {dashboard?.momGrowth ?? '+18.4% MoM'}
+                {dashboard?.momGrowth ?? '0 Published'}
               </Text>
             </View>
           </View>
@@ -169,13 +169,11 @@ export const AdminHomeScreen: React.FC = () => {
         {/* Quick Actions */}
         <View style={styles.quickCard}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('Main', { screen: 'Challenges' })}
+            onPress={() => navigation.navigate('AdminProviders')}
             style={styles.quickRow}
           >
-            <Text style={styles.quickLabel}>Pending Provider Approvals</Text>
-            <Text style={styles.quickPurple}>
-              {dashboard?.pendingProvidersCount ?? 4} Pending ›
-            </Text>
+            <Text style={styles.quickLabel}>Provider Accounts</Text>
+            <Text style={styles.quickPurple}>Manage ›</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -184,7 +182,7 @@ export const AdminHomeScreen: React.FC = () => {
           >
             <Text style={styles.quickLabel}>Open Reports & Complaints</Text>
             <Text style={styles.quickRed}>
-              {dashboard?.openReportsCount ?? 6} Open ›
+              {dashboard?.openReportsCount ?? 0} Open ›
             </Text>
           </TouchableOpacity>
 
@@ -192,8 +190,10 @@ export const AdminHomeScreen: React.FC = () => {
             onPress={() => navigation.navigate('AdminChallengeModerationQueue')}
             style={styles.quickRow}
           >
-            <Text style={styles.quickLabel}>Challenge Moderation Queue</Text>
-            <Text style={styles.quickPurple}>14 Waiting ›</Text>
+            <Text style={styles.quickLabel}>Challenges & Moderation</Text>
+            <Text style={styles.quickPurple}>
+              {dashboard?.pendingProvidersCount ?? 0} Pending ›
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity

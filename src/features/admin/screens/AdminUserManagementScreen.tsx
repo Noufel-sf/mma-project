@@ -13,10 +13,14 @@ import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
-import { useAdminUsersQuery } from '@/hooks/queries/useAdminQueries';
+import {
+  useAdminRestrictUserMutation,
+  useAdminUsersQuery,
+} from '@/hooks/queries/useAdminQueries';
 
 export const AdminUserManagementScreen: React.FC = () => {
   const { data: users = [] } = useAdminUsersQuery();
+  const restrictMutation = useAdminRestrictUserMutation();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -93,11 +97,25 @@ export const AdminUserManagementScreen: React.FC = () => {
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>
-                      Alert.alert(
-                        user.restricted ? 'Account Unblocked' : 'Account Restricted',
-                        `Status updated for ${user.name}.`
+                      restrictMutation.mutate(
+                        { id: user.id, restricted: !user.restricted },
+                        {
+                          onSuccess: () => {
+                            Alert.alert(
+                              user.restricted ? 'Account Unblocked' : 'Account Restricted',
+                              `Status updated for ${user.name}.`
+                            );
+                          },
+                          onError: (err) => {
+                            Alert.alert(
+                              'Update Failed',
+                              err instanceof Error ? err.message : 'Unable to update user status.'
+                            );
+                          },
+                        }
                       )
                     }
+                    disabled={restrictMutation.isPending}
                     style={styles.restrictBtn}
                   >
                     <Text style={styles.restrictText}>

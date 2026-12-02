@@ -83,6 +83,7 @@ export type RootStackParamList = {
   ParticipantReportComplaint: undefined;
   ParticipantNotifications: undefined;
   AdminUserManagement: undefined;
+  AdminProviders: undefined;
   AdminChallengeModerationQueue: undefined;
   AdminChallengeReviewDetails: { challengeId?: string } | undefined;
   AdminActivityLog: undefined;

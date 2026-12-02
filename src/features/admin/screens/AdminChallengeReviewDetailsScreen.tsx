@@ -29,23 +29,31 @@ type ReviewRouteProp = RouteProp<
 export const AdminChallengeReviewDetailsScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute<ReviewRouteProp>();
-  const challengeId = route.params?.challengeId ?? 'mod-1';
-  const { data: queue = [] } = useAdminModerationQueueQuery();
-  const item = queue.find((c) => c.id === challengeId) ?? queue[0];
+  const challengeId = route.params?.challengeId ?? '';
+  const { data: queue = [] } = useAdminModerationQueueQuery('ALL');
+  const item = queue.find((c) => c.id === challengeId);
 
   const decideMutation = useAdminDecideChallengeMutation();
   const [note, setNote] = useState('');
 
   const handleDecision = async (decision: 'approve' | 'changes' | 'reject') => {
-    await decideMutation.mutateAsync({ id: challengeId, decision, note });
-    const labels = {
-      approve: 'Approved & Published',
-      changes: 'Requested Changes',
-      reject: 'Rejected',
-    };
-    Alert.alert(labels[decision], `${item?.title ?? 'Challenge'} updated.`, [
-      { text: 'OK', onPress: () => navigation.goBack() },
-    ]);
+    if (!challengeId) return;
+    try {
+      await decideMutation.mutateAsync({ id: challengeId, decision, note });
+      const labels = {
+        approve: 'Approved & Published',
+        changes: 'Requested Changes',
+        reject: 'Rejected',
+      };
+      Alert.alert(labels[decision], `${item?.title ?? 'Challenge'} updated.`, [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
+    } catch (err) {
+      Alert.alert(
+        'Review Failed',
+        err instanceof Error ? err.message : 'Unable to submit review decision.'
+      );
+    }
   };
 
   return (
@@ -67,23 +75,21 @@ export const AdminChallengeReviewDetailsScreen: React.FC = () => {
         >
           <View style={styles.card}>
             <View style={styles.pendingBadge}>
-              <Text style={styles.pendingText}>Pending Review</Text>
+              <Text style={styles.pendingText}>{item?.status ?? 'Pending Review'}</Text>
             </View>
             <Text style={styles.titleText}>
-              {item?.title ?? 'Water Leak Telemetry Sensor'}
+              {item?.title ?? 'Challenge'}
             </Text>
             <View style={{ gap: 2 }}>
               <Text style={styles.metaText}>
-                Provider: TechVision Solutions (Verified)
+                {item?.providerAndFee ?? ''}
               </Text>
               <Text style={styles.metaText}>
-                Fee Status: Paid 15,000 DZD · Reward:{' '}
-                {item?.rewardAmount ?? '150,000 DZD'}
+                Reward: {item?.rewardAmount ?? 'TBD'}
               </Text>
             </View>
             <Text style={styles.complianceText}>
-              {item?.complianceNote ??
-                'Compliance Check: Clear problem statement, valid rubric, non-discriminatory terms.'}
+              {item?.complianceNote ?? ''}
             </Text>
           </View>
 

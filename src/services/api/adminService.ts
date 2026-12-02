@@ -67,7 +67,8 @@ export interface AdminModerationChallenge {
   submittedAgo: string;
   complianceNote: string;
   rewardAmount: string;
-  status: 'Pending Review' | 'Approved' | 'Rejected';
+  rawStatus: ChallengeResponse['status'];
+  status: 'Pending Review' | 'Approved' | 'Rejected' | 'Draft' | 'Closed';
 }
 
 export interface AdminActivityLogItem {
@@ -226,11 +227,13 @@ export const adminService = {
   },
 
   async getModerationQueue(
-    status: 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' = 'PENDING_REVIEW'
+    status: 'ALL' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED' | 'DRAFT' | 'CLOSED' | 'COMPLETED' = 'ALL'
   ): Promise<AdminModerationChallenge[]> {
-    const raw = await apiClient.get<ChallengeResponse[]>(
-      `${ENDPOINTS.ADMIN.CHALLENGES}?status=${status}`
-    );
+    const url =
+      status === 'ALL'
+        ? ENDPOINTS.ADMIN.CHALLENGES
+        : `${ENDPOINTS.ADMIN.CHALLENGES}?status=${status}`;
+    const raw = await apiClient.get<ChallengeResponse[]>(url);
     return (Array.isArray(raw) ? raw : []).map((c) => ({
       id: c.id,
       title: c.title,
@@ -238,11 +241,16 @@ export const adminService = {
       submittedAgo: `Created ${c.createdAt?.slice(0, 10) || ''}`,
       complianceNote: c.evaluationCriteria || c.description,
       rewardAmount: c.prizeAmount ? `${c.prizeAmount.toLocaleString()} DZD` : 'TBD',
+      rawStatus: c.status,
       status:
-        c.status === 'PUBLISHED'
+        c.status === 'PUBLISHED' || c.status === 'COMPLETED'
           ? 'Approved'
           : c.status === 'REJECTED'
           ? 'Rejected'
+          : c.status === 'DRAFT'
+          ? 'Draft'
+          : c.status === 'CLOSED'
+          ? 'Closed'
           : 'Pending Review',
     }));
   },

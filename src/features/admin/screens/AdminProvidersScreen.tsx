@@ -15,7 +15,10 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ProviderHeader } from '@/components/ui/ProviderHeader';
-import { useAdminProvidersQuery } from '@/hooks/queries/useAdminQueries';
+import {
+  useAdminDecideProviderMutation,
+  useAdminProvidersQuery,
+} from '@/hooks/queries/useAdminQueries';
 import { RootStackParamList } from '@/navigation/types';
 import { AdminProviderItem } from '@/services/api/adminService';
 
@@ -25,6 +28,7 @@ const TABS: ProviderTab[] = ['Pending', 'Active', 'Unpaid', 'Updates'];
 export const AdminProvidersScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { data: providers = [] } = useAdminProvidersQuery();
+  const decideMutation = useAdminDecideProviderMutation();
   const [activeTab, setActiveTab] = useState<ProviderTab>('Pending');
   const [search, setSearch] = useState('');
 
@@ -42,8 +46,26 @@ export const AdminProvidersScreen: React.FC = () => {
     return { bg: '#FFF7ED', text: '#B45309' };
   };
 
-  const handleAction = (label: string, name: string) => {
-    Alert.alert(label, `${label} applied for ${name}.`);
+  const handleDecision = (
+    id: string,
+    action: 'approve' | 'reject' | 'suspend',
+    label: string,
+    name: string
+  ) => {
+    decideMutation.mutate(
+      { id, action },
+      {
+        onSuccess: () => {
+          Alert.alert(label, `${label} applied for ${name}.`);
+        },
+        onError: (err) => {
+          Alert.alert(
+            'Action Failed',
+            err instanceof Error ? err.message : 'Unable to update provider status.'
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -140,13 +162,19 @@ export const AdminProvidersScreen: React.FC = () => {
               {activeTab === 'Pending' && (
                 <View style={styles.actionsRow}>
                   <TouchableOpacity
-                    onPress={() => handleAction('Rejected', item.name)}
+                    onPress={() =>
+                      handleDecision(item.id, 'reject', 'Rejected', item.name)
+                    }
+                    disabled={decideMutation.isPending}
                     style={styles.redBtn}
                   >
                     <Text style={styles.redBtnText}>Reject</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleAction('Approved', item.name)}
+                    onPress={() =>
+                      handleDecision(item.id, 'approve', 'Approved', item.name)
+                    }
+                    disabled={decideMutation.isPending}
                     style={styles.purpleBtn}
                   >
                     <Text style={styles.purpleBtnText}>Approve</Text>
@@ -157,13 +185,18 @@ export const AdminProvidersScreen: React.FC = () => {
               {activeTab === 'Active' && (
                 <View style={styles.actionsRow}>
                   <TouchableOpacity
-                    onPress={() => handleAction('View Profile', item.name)}
+                    onPress={() =>
+                      Alert.alert(item.name, `${item.subtitle}\n${item.metaLine}`)
+                    }
                     style={styles.softPurpleBtn}
                   >
                     <Text style={styles.softPurpleBtnText}>View</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleAction('Suspended', item.name)}
+                    onPress={() =>
+                      handleDecision(item.id, 'suspend', 'Suspended', item.name)
+                    }
+                    disabled={decideMutation.isPending}
                     style={styles.redBtn}
                   >
                     <Text style={styles.redBtnText}>Suspend</Text>
@@ -183,13 +216,19 @@ export const AdminProvidersScreen: React.FC = () => {
               {activeTab === 'Updates' && (
                 <View style={styles.actionsRow}>
                   <TouchableOpacity
-                    onPress={() => handleAction('Refused Update', item.name)}
+                    onPress={() =>
+                      handleDecision(item.id, 'reject', 'Refused Update', item.name)
+                    }
+                    disabled={decideMutation.isPending}
                     style={styles.redBtn}
                   >
                     <Text style={styles.redBtnText}>Refuse Update</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleAction('Accepted Update', item.name)}
+                    onPress={() =>
+                      handleDecision(item.id, 'approve', 'Accepted Update', item.name)
+                    }
+                    disabled={decideMutation.isPending}
                     style={styles.purpleBtn}
                   >
                     <Text style={styles.purpleBtnText}>Accept Update</Text>

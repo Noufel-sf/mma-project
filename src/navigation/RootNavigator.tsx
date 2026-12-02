@@ -56,6 +56,7 @@ import { ParticipantCertificatesScreen } from '@/features/participant/screens/Pa
 import { ParticipantReportComplaintScreen } from '@/features/participant/screens/ParticipantReportComplaintScreen';
 import { ParticipantNotificationsScreen } from '@/features/participant/screens/ParticipantNotificationsScreen';
 import { AdminUserManagementScreen } from '@/features/admin/screens/AdminUserManagementScreen';
+import { AdminProvidersScreen } from '@/features/admin/screens/AdminProvidersScreen';
 import { AdminChallengeModerationQueueScreen } from '@/features/admin/screens/AdminChallengeModerationQueueScreen';
 import { AdminChallengeReviewDetailsScreen } from '@/features/admin/screens/AdminChallengeReviewDetailsScreen';
 import { AdminActivityLogScreen } from '@/features/admin/screens/AdminActivityLogScreen';
@@ -269,6 +270,11 @@ export const RootNavigator: React.FC = () => {
       <Stack.Screen
         name="AdminUserManagement"
         component={AdminUserManagementScreen}
+        options={{ animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="AdminProviders"
+        component={AdminProvidersScreen}
         options={{ animation: 'slide_from_right' }}
       />
       <Stack.Screen

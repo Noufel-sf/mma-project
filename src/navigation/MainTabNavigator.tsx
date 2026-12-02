@@ -16,7 +16,7 @@ import { ParticipantSearchFiltersScreen } from '@/features/participant/screens/P
 import { ParticipantMyTeamsScreen } from '@/features/participant/screens/ParticipantMyTeamsScreen';
 import { ParticipantMySubmissionsScreen } from '@/features/participant/screens/ParticipantMySubmissionsScreen';
 import { AdminHomeScreen } from '@/features/admin/screens/AdminHomeScreen';
-import { AdminProvidersScreen } from '@/features/admin/screens/AdminProvidersScreen';
+import { AdminChallengeModerationQueueScreen } from '@/features/admin/screens/AdminChallengeModerationQueueScreen';
 import { AdminReportsScreen } from '@/features/admin/screens/AdminReportsScreen';
 import { AdminPaymentsMonitorScreen } from '@/features/admin/screens/AdminPaymentsMonitorScreen';
 import { AdminProfileScreen } from '@/features/admin/screens/AdminProfileScreen';
@@ -283,7 +283,7 @@ export const MainTabNavigator: React.FC = () => {
         name="Challenges"
         component={
           (isAdmin
-            ? AdminProvidersScreen
+            ? AdminChallengeModerationQueueScreen
             : isProvider
             ? ProviderAllChallengesScreen
             : isAuthenticatedParticipant
