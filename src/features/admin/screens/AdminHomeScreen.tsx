@@ -235,6 +235,7 @@ const styles = StyleSheet.create({
   },
   overviewTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#111827',
   },
@@ -246,6 +247,7 @@ const styles = StyleSheet.create({
   },
   adminBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#FFFFFF',
   },
@@ -265,10 +267,12 @@ const styles = StyleSheet.create({
   },
   kpiValue: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14.5,
   },
   kpiLabel: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 10.5,
     color: '#6B7280',
   },
@@ -288,6 +292,7 @@ const styles = StyleSheet.create({
   },
   chartTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#111827',
   },
@@ -299,6 +304,7 @@ const styles = StyleSheet.create({
   },
   momText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#059669',
   },
@@ -319,6 +325,7 @@ const styles = StyleSheet.create({
   },
   chartTabText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
   },
   chartTabTextActive: {
@@ -359,6 +366,7 @@ const styles = StyleSheet.create({
   },
   barMonth: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 10.5,
     color: '#6B7280',
   },
@@ -368,11 +376,13 @@ const styles = StyleSheet.create({
   },
   legendPurple: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#7E5DF6',
   },
   legendGreen: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#059669',
   },
@@ -392,16 +402,19 @@ const styles = StyleSheet.create({
   },
   quickLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12.5,
     color: '#111827',
   },
   quickPurple: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 12.5,
     color: '#5E38F4',
   },
   quickRed: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 12.5,
     color: '#DC2626',
   },

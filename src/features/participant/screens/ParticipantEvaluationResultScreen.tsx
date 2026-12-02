@@ -123,16 +123,19 @@ const styles = StyleSheet.create({
   },
   winnerBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#FFFFFF',
   },
   scoreTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 24,
     color: '#7E5DF6',
   },
   winnerMeta: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#000000',
   },
@@ -151,6 +154,7 @@ const styles = StyleSheet.create({
   },
   feedbackTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },

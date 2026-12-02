@@ -67,6 +67,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
   },
@@ -91,6 +92,7 @@ const styles = StyleSheet.create({
   },
   logTitle: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },

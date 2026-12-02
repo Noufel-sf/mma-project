@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
   },
   dropzoneTitle: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#000000',
   },
@@ -139,6 +140,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },
@@ -150,6 +152,7 @@ const styles = StyleSheet.create({
   },
   fileName: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
@@ -177,6 +180,7 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#FF0500',
   },

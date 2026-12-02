@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
   },
   orgName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -226,6 +227,7 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#7E5DF6',
   },
@@ -252,11 +254,13 @@ const styles = StyleSheet.create({
   },
   kpiValue: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 22,
     color: '#7E5DF6',
   },
   kpiLabel: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13,
     color: '#5A6270',
   },
@@ -268,11 +272,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   seeAllText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#7E5DF6',
   },
@@ -298,6 +304,7 @@ const styles = StyleSheet.create({
   challengeTitle: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -317,6 +324,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   badgeTextPublished: {
@@ -342,6 +350,7 @@ const styles = StyleSheet.create({
   },
   cardActionText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#7E5DF6',
   },

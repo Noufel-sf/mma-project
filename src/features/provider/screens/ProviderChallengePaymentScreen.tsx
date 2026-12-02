@@ -154,11 +154,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   cardSubtitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15.5,
     color: '#000000',
   },
@@ -177,11 +179,13 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right',
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13.5,
     color: '#000000',
   },
   feeHighlight: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#7E5DF6',
   },

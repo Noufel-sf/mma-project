@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 17,
     lineHeight: 24,
     color: '#111827',
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 13,
     color: '#FFFFFF',
   },

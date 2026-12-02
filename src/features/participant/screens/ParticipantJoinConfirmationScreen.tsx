@@ -127,6 +127,7 @@ const styles = StyleSheet.create({
   },
   titleText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 19,
     color: '#000000',
   },
@@ -152,6 +153,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
     textAlign: 'center',
@@ -179,6 +181,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#000000',
   },
@@ -192,6 +195,7 @@ const styles = StyleSheet.create({
   },
   confirmText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#FFFFFF',
   },

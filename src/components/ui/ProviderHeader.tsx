@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 19,
     lineHeight: 28,
     letterSpacing: -0.2,

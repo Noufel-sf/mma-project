@@ -99,11 +99,13 @@ const styles = StyleSheet.create({
   },
   successBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#16A34A',
   },
   amountText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 24,
     color: '#000000',
   },
@@ -135,6 +137,7 @@ const styles = StyleSheet.create({
   },
   pendingBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#000000',
   },
@@ -158,6 +161,7 @@ const styles = StyleSheet.create({
   },
   failedLabel: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#FF0500',
   },

@@ -196,10 +196,12 @@ const styles = StyleSheet.create({
   },
   kpiVal: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
   },
   kpiLbl: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 10.5,
     color: '#6B7280',
   },
@@ -223,6 +225,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
   },
   txCard: {
@@ -243,6 +246,7 @@ const styles = StyleSheet.create({
   txTitle: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#111827',
   },
@@ -259,6 +263,7 @@ const styles = StyleSheet.create({
   unpaidText: { color: '#DC2626' },
   txBadgeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
   },
   txMeta: {
@@ -280,11 +285,13 @@ const styles = StyleSheet.create({
   },
   prevText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#9CA3AF',
   },
   nextText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#7E5DF6',
   },
@@ -303,6 +310,7 @@ const styles = StyleSheet.create({
   },
   pageNum: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   pageNumActive: { color: '#FFFFFF' },

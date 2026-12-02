@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 22,
     color: '#0F172A',
   },
@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
   },
   catText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -157,6 +158,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   pubText: {
@@ -167,11 +169,13 @@ const styles = StyleSheet.create({
   },
   titleText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   metaText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13,
     color: '#5A6270',
   },
@@ -182,6 +186,7 @@ const styles = StyleSheet.create({
   },
   rewardStatus: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#7E5DF6',
   },
@@ -193,6 +198,7 @@ const styles = StyleSheet.create({
   },
   ctaPillText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#FFFFFF',
   },

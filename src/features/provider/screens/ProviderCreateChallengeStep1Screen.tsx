@@ -170,11 +170,13 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#7E5DF6',
   },
   autosaveText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 12.5,
     color: '#16A34A',
     marginTop: 2,

@@ -219,6 +219,7 @@ const styles = StyleSheet.create({
   },
   workspaceTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
   },
@@ -230,6 +231,7 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -253,11 +255,13 @@ const styles = StyleSheet.create({
   },
   completionLabel: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#000000',
   },
   completionPercent: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#7E5DF6',
   },
@@ -287,6 +291,7 @@ const styles = StyleSheet.create({
   },
   ghostButtonText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14.5,
     color: '#7E5DF6',
   },
@@ -310,16 +315,19 @@ const styles = StyleSheet.create({
   },
   kpiValue: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 24,
     color: '#7E5DF6',
   },
   kpiLabel: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#5A6270',
   },
   deadlineTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#7E5DF6',
   },
@@ -336,11 +344,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   teamChallenge: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#5A6270',
   },
@@ -364,6 +374,7 @@ const styles = StyleSheet.create({
   },
   inviteTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -380,6 +391,7 @@ const styles = StyleSheet.create({
   },
   publishedText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#16A34A',
   },
@@ -391,6 +403,7 @@ const styles = StyleSheet.create({
   },
   rewardText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#7E5DF6',
   },
@@ -402,6 +415,7 @@ const styles = StyleSheet.create({
   },
   ctaPillText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#FFFFFF',
   },

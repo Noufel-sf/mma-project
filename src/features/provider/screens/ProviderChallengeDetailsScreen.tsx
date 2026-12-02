@@ -201,6 +201,7 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -212,11 +213,13 @@ const styles = StyleSheet.create({
   },
   pendingBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#000000',
   },
   titleText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
   },
@@ -240,6 +243,7 @@ const styles = StyleSheet.create({
   },
   statVal: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#000000',
   },
@@ -255,6 +259,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },
@@ -287,6 +292,7 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#111827',
   },

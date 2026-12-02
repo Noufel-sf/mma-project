@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#111827',
   },
@@ -212,6 +213,7 @@ const styles = StyleSheet.create({
   },
   pillText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   pillTextActive: {
@@ -231,11 +233,13 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#5E38F4',
   },
   inputField: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 12.5,
     color: '#111827',
     padding: 0,
@@ -253,6 +257,7 @@ const styles = StyleSheet.create({
   },
   attachmentText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 11.5,
     color: '#374151',
   },
@@ -264,6 +269,7 @@ const styles = StyleSheet.create({
   },
   attachedBadgeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#059669',
   },
@@ -283,6 +289,7 @@ const styles = StyleSheet.create({
   },
   submittedTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#111827',
   },
@@ -294,6 +301,7 @@ const styles = StyleSheet.create({
   },
   pendingText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#B45309',
   },

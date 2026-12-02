@@ -155,16 +155,19 @@ const styles = StyleSheet.create({
   },
   pendingText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#000000',
   },
   titleText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
   },
   metaText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13,
     color: '#5A6270',
   },
@@ -189,6 +192,7 @@ const styles = StyleSheet.create({
   },
   rejectText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 16,
     color: '#FF0500',
   },

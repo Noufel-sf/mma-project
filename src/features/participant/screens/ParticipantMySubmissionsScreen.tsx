@@ -125,6 +125,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
   },
@@ -150,6 +151,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -169,6 +171,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   textSubmitted: {
@@ -214,6 +217,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
     textAlign: 'center',

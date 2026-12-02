@@ -261,6 +261,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   tabTextActive: { color: '#FFFFFF' },
@@ -289,11 +290,13 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#FFFFFF',
   },
   adminName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#111827',
   },
@@ -315,16 +318,19 @@ const styles = StyleSheet.create({
   },
   adminBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#FFFFFF',
   },
   internalText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 11.5,
     color: '#059669',
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14.5,
     color: '#111827',
   },
@@ -335,16 +341,19 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 12.5,
     color: '#6B7280',
   },
   val: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12.5,
     color: '#111827',
   },
   linkVal: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12.5,
     color: '#5E38F4',
   },
@@ -361,6 +370,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#EF4444',
   },

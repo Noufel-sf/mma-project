@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -134,6 +135,7 @@ const styles = StyleSheet.create({
   },
   teamName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -145,11 +147,13 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
   challengeLine: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#5A6270',
   },
@@ -173,6 +177,7 @@ const styles = StyleSheet.create({
   },
   inviteTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -191,6 +196,7 @@ const styles = StyleSheet.create({
   },
   ghostButtonText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#7E5DF6',
   },

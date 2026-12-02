@@ -224,6 +224,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
@@ -247,6 +248,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12.5,
   },
   chipTextActive: {
@@ -275,6 +277,7 @@ const styles = StyleSheet.create({
   },
   categoryLabel: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -294,6 +297,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   badgeTextPublished: {
@@ -307,6 +311,7 @@ const styles = StyleSheet.create({
   },
   challengeTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },

@@ -178,13 +178,13 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 22,
     color: '#0F172A',
   },
   subHeading: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 18,
     color: '#0F172A',
     marginTop: 4,
@@ -199,6 +199,7 @@ const styles = StyleSheet.create({
   },
   successText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#047857',
   },
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
   },
   solverName: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 15,
     color: '#111827',
   },
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   },
   invitedText: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 12,
     color: '#D97706',
   },

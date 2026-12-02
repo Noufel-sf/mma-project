@@ -135,6 +135,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 24,
     color: '#000000',
   },
@@ -148,6 +149,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#DC2626',
   },

@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
   },
   editingText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -163,6 +164,7 @@ const styles = StyleSheet.create({
   },
   draftBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },

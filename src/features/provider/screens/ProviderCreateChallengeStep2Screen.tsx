@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#7E5DF6',
   },
@@ -204,6 +205,7 @@ const styles = StyleSheet.create({
   },
   dropzoneTitle: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#111827',
     textAlign: 'center',
@@ -233,6 +235,7 @@ const styles = StyleSheet.create({
   },
   fileName: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#111827',
   },
@@ -249,6 +252,7 @@ const styles = StyleSheet.create({
   },
   readyText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#16A34A',
   },

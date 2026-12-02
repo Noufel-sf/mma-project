@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
   },
   pageHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 22,
     color: '#000000',
   },
@@ -171,6 +172,7 @@ const styles = StyleSheet.create({
   },
   rankLabel: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   rankActive: {
@@ -181,11 +183,13 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#000000',
   },
   teamName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },
@@ -206,6 +210,7 @@ const styles = StyleSheet.create({
   },
   confirmTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
     textAlign: 'center',
@@ -233,6 +238,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#000000',
   },
@@ -246,6 +252,7 @@ const styles = StyleSheet.create({
   },
   confirmBtnText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#FFFFFF',
   },

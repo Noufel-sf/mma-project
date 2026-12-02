@@ -228,6 +228,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
@@ -246,11 +247,13 @@ const styles = StyleSheet.create({
   },
   filterHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   groupLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
@@ -314,6 +317,7 @@ const styles = StyleSheet.create({
   },
   catBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -325,16 +329,19 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#16A34A',
   },
   cardTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   cardMeta: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13,
     color: '#5A6270',
   },
@@ -345,6 +352,7 @@ const styles = StyleSheet.create({
   },
   rewardText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#7E5DF6',
   },
@@ -356,6 +364,7 @@ const styles = StyleSheet.create({
   },
   ctaPillText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#FFFFFF',
   },

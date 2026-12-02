@@ -153,6 +153,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#7E5DF6',
   },
@@ -178,6 +179,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     flex: 1,
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#111827',
     paddingRight: 10,
@@ -201,11 +203,13 @@ const styles = StyleSheet.create({
   },
   feeLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#111827',
   },
   feeAmount: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#7E5DF6',
   },

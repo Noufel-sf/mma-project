@@ -136,6 +136,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#7E5DF6',
   },
@@ -154,11 +155,13 @@ const styles = StyleSheet.create({
   },
   cardHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
   summaryTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#7E5DF6',
   },
@@ -174,6 +177,7 @@ const styles = StyleSheet.create({
   },
   checkText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13.5,
     color: '#111827',
   },
@@ -187,6 +191,7 @@ const styles = StyleSheet.create({
   },
   noteTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#7E5DF6',
   },

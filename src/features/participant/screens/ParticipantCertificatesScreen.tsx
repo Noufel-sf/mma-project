@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 22,
     color: '#0F172A',
   },
@@ -127,11 +127,13 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#16A34A',
   },
   certTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -155,6 +157,7 @@ const styles = StyleSheet.create({
   },
   downloadText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 15,
     color: '#FFFFFF',
   },
@@ -170,6 +173,7 @@ const styles = StyleSheet.create({
   },
   shareText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14.5,
     color: '#000000',
   },

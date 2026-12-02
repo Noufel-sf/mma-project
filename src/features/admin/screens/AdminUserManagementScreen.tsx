@@ -169,6 +169,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
@@ -193,6 +194,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -209,6 +211,7 @@ const styles = StyleSheet.create({
   },
   roleText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   seekerText: {
@@ -237,6 +240,7 @@ const styles = StyleSheet.create({
   },
   ghostText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#7E5DF6',
   },
@@ -252,6 +256,7 @@ const styles = StyleSheet.create({
   },
   restrictText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 15,
     color: '#FF0500',
   },
@@ -268,11 +273,13 @@ const styles = StyleSheet.create({
   },
   prevText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#9CA3AF',
   },
   nextText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13,
     color: '#7E5DF6',
   },
@@ -291,6 +298,7 @@ const styles = StyleSheet.create({
   },
   pageNum: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   pageNumActive: {

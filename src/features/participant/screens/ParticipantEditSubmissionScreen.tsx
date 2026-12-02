@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
   },
   bannerTag: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },

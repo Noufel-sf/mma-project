@@ -162,11 +162,13 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
   sectionHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -192,6 +194,7 @@ const styles = StyleSheet.create({
   teamName: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -211,6 +214,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
   },
   textScored: {
@@ -237,6 +241,7 @@ const styles = StyleSheet.create({
   },
   ghostButtonText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14.5,
     color: '#7E5DF6',
   },

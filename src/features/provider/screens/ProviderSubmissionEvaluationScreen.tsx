@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
   },
   teamTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -193,6 +194,7 @@ const styles = StyleSheet.create({
   },
   rubricTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },
@@ -204,11 +206,13 @@ const styles = StyleSheet.create({
   },
   rubricLabel: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#000000',
   },
   rubricScore: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#7E5DF6',
   },

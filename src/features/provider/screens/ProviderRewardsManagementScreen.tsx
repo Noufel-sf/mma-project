@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 20,
     color: '#000000',
   },
@@ -151,6 +152,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#7E5DF6',
   },
@@ -168,6 +170,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
     paddingRight: 10,

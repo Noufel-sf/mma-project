@@ -235,6 +235,7 @@ const styles = StyleSheet.create({
   },
   subTabText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   subTabTextActive: {
@@ -257,11 +258,13 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
   sectionHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14.5,
     color: '#111827',
   },
@@ -281,6 +284,7 @@ const styles = StyleSheet.create({
   },
   cardName: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14.5,
     color: '#111827',
   },
@@ -291,6 +295,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
   },
   cardMeta: {
@@ -313,6 +318,7 @@ const styles = StyleSheet.create({
   },
   redBtnText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#DC2626',
   },
@@ -331,6 +337,7 @@ const styles = StyleSheet.create({
   },
   purpleBtnText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#FFFFFF',
   },
@@ -345,6 +352,7 @@ const styles = StyleSheet.create({
   },
   softPurpleBtnText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#5E38F4',
   },

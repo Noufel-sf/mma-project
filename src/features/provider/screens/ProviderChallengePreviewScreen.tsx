@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
   },
   previewBannerTag: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -145,11 +146,13 @@ const styles = StyleSheet.create({
   },
   pendingBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#000000',
   },
   challengeTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 22,
     color: '#000000',
   },
@@ -164,6 +167,7 @@ const styles = StyleSheet.create({
   },
   metaLine: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#000000',
   },

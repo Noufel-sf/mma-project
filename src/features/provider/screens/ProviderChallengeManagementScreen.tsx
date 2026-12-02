@@ -204,6 +204,7 @@ const styles = StyleSheet.create({
   titleText: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 17,
     color: '#000000',
   },
@@ -215,16 +216,19 @@ const styles = StyleSheet.create({
   },
   publishedBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#16A34A',
   },
   metaText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13,
     color: '#5A6270',
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
@@ -237,6 +241,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     flex: 1,
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#000000',
     paddingRight: 10,
@@ -252,6 +257,7 @@ const styles = StyleSheet.create({
   },
   destructiveText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 16,
     color: '#FF0500',
   },

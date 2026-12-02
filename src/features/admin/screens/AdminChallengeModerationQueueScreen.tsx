@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 22,
     color: '#0F172A',
   },
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
   titleText: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
   },
@@ -124,6 +125,7 @@ const styles = StyleSheet.create({
   },
   pendingText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#000000',
   },
@@ -142,6 +144,7 @@ const styles = StyleSheet.create({
   },
   reviewBtnText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 16,
     color: '#FFFFFF',
   },

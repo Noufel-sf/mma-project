@@ -347,6 +347,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   tabTextActive: {
@@ -372,11 +373,13 @@ const styles = StyleSheet.create({
   },
   redTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#DC2626',
   },
   darkTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#111827',
   },
@@ -395,6 +398,7 @@ const styles = StyleSheet.create({
   closedText: { color: '#374151' },
   badgeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
   },
   metaText: {
@@ -417,6 +421,7 @@ const styles = StyleSheet.create({
   },
   investigateText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#5E38F4',
   },
@@ -431,6 +436,7 @@ const styles = StyleSheet.create({
   },
   resolveText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#059669',
   },
@@ -445,6 +451,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
     color: '#374151',
   },
@@ -462,11 +469,13 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 14,
     color: '#000000',
   },
   notifyHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14.5,
     color: '#111827',
   },
@@ -488,6 +497,7 @@ const styles = StyleSheet.create({
   },
   audText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
   },
   audTextActive: { color: '#FFFFFF' },
@@ -503,17 +513,20 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#5E38F4',
   },
   inputField: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 12,
     color: '#111827',
     padding: 0,
   },
   recentHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#111827',
   },

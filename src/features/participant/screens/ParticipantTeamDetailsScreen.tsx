@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   teamName: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 19,
     color: '#0F172A',
   },
@@ -265,11 +265,13 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
   challengeText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#5A6270',
   },
@@ -280,7 +282,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 17,
     color: '#0F172A',
   },
@@ -328,13 +330,13 @@ const styles = StyleSheet.create({
   },
   invitedBadgeText: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 11.5,
     color: '#D97706',
   },
   subTitle: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 16,
     color: '#0F172A',
   },
@@ -347,6 +349,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },

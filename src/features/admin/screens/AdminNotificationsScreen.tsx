@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
   },
   unreadHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#111827',
   },
@@ -163,6 +164,7 @@ const styles = StyleSheet.create({
   },
   createBtnText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#FFFFFF',
   },
@@ -186,6 +188,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11.5,
   },
   chipTextActive: { color: '#FFFFFF' },
@@ -226,11 +229,13 @@ const styles = StyleSheet.create({
   notifTitle: {
     flex: 1,
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#111827',
   },
   timeText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 11,
     color: '#6B7280',
   },

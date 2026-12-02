@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
   },
   catText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -156,26 +157,31 @@ const styles = StyleSheet.create({
   },
   pubText: {
     fontFamily: 'Changa-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#16A34A',
   },
   titleText: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 22,
     color: '#000000',
   },
   hostedText: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 14,
     color: '#5A6270',
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 18,
     color: '#000000',
   },
   subHeading: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 16,
     color: '#000000',
     marginTop: 4,
@@ -194,6 +200,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 13.5,
     color: '#000000',
   },

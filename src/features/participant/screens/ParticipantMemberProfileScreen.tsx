@@ -171,13 +171,13 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 24,
     color: '#7E5DF6',
   },
   name: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 21,
     color: '#0F172A',
     textAlign: 'center',
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 12,
     color: '#7E5DF6',
   },
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 12,
   },
   acceptedText: {
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 17,
     color: '#0F172A',
   },
@@ -256,6 +256,7 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontFamily: 'Cairo-Medium',
+    fontWeight: '600',
     fontSize: 13.5,
     color: '#6B7280',
   },

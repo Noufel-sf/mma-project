@@ -196,6 +196,7 @@ const styles = StyleSheet.create({
   },
   catBadgeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#5E38F4',
   },
@@ -207,11 +208,13 @@ const styles = StyleSheet.create({
   },
   teamRangeText: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 11,
     color: '#059669',
   },
   summaryTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 15,
     color: '#111827',
   },
@@ -222,6 +225,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14.5,
     color: '#111827',
   },
@@ -271,6 +275,7 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 14,
     color: '#111827',
   },
@@ -300,6 +305,7 @@ const styles = StyleSheet.create({
   },
   existingLabel: {
     fontFamily: 'Cairo-SemiBold',
+    fontWeight: '700',
     fontSize: 12,
     color: '#111827',
   },
@@ -330,6 +336,7 @@ const styles = StyleSheet.create({
   },
   createTeamTitle: {
     fontFamily: 'Cairo-Bold',
+    fontWeight: '800',
     fontSize: 13,
     color: '#5E38F4',
   },
