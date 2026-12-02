@@ -6,10 +6,8 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { UploadCloud } from 'lucide-react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BackgroundGlow } from '@/components/ui/BackgroundGlow';
@@ -134,20 +132,6 @@ export const ParticipantSubmitSolutionScreen: React.FC = () => {
             </Text>
           ) : null}
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => navigation.navigate('ParticipantUploadFiles')}
-            style={styles.dropzone}
-          >
-            <UploadCloud size={28} color="#7E5DF6" />
-            <Text style={styles.dropzoneTitle}>
-              Tap to upload solution files
-            </Text>
-            <Text style={styles.dropzoneSub}>
-              PDF, ZIP, PPTX or GitHub archive (max 50 MB)
-            </Text>
-          </TouchableOpacity>
-
           <Button
             title="Submit Final Solution"
             onPress={() => handleSubmit(false)}
@@ -175,38 +159,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   scrollContent: {
-    paddingHorizontal: 30,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 110,
     gap: 14,
   },
   heading: {
     fontFamily: 'Cairo-Bold',
     fontWeight: '800',
-    fontSize: 20,
-    color: '#000000',
-  },
-  dropzone: {
-    backgroundColor: '#F2F4F8',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(126,93,246,0.55)',
-    borderRadius: 24,
-    padding: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  dropzoneTitle: {
-    fontFamily: 'Cairo-SemiBold',
-    fontWeight: '700',
-    fontSize: 15,
-    color: '#000000',
-  },
-  dropzoneSub: {
-    fontFamily: 'Cairo-Regular',
-    fontSize: 13,
-    color: '#5A6270',
-    textAlign: 'center',
+    fontSize: 22,
+    color: '#0F172A',
   },
 });
