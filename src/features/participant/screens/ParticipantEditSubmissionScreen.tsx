@@ -84,19 +84,23 @@ export const ParticipantEditSubmissionScreen: React.FC = () => {
 
           <TextField
             label="Submission Title"
+            placeholder="e.g. Predictive Bus Mesh Routing Engine"
             value={title}
             onChangeText={setTitle}
           />
           <TextField
             label="Repository URL"
+            placeholder="e.g. https://github.com/team/project"
             value={repoUrl}
             onChangeText={setRepoUrl}
             autoCapitalize="none"
           />
           <TextField
             label="Change Notes"
+            placeholder="Summarize what you updated in this revision..."
             value={changeNotes}
             onChangeText={setChangeNotes}
+            tall
           />
 
           <Button

@@ -33,32 +33,50 @@ export const ParticipantSubmitSolutionScreen: React.FC = () => {
   const [title, setTitle] = useState(draft.solutionTitle);
   const [repoUrl, setRepoUrl] = useState(draft.repoUrl);
   const [summary, setSummary] = useState(draft.summary);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const submitMutation = useSubmitSolutionMutation();
 
   const handleSubmit = async (isDraft: boolean) => {
+    setErrorMessage(null);
+    if (!title.trim()) {
+      setErrorMessage('Please enter a solution title.');
+      return;
+    }
+    if (!summary.trim()) {
+      setErrorMessage('Please enter a technical summary.');
+      return;
+    }
+
     dispatch(
       updateParticipantDraft({
         challengeId,
-        solutionTitle: title,
-        repoUrl,
-        summary,
+        solutionTitle: title.trim(),
+        repoUrl: repoUrl.trim(),
+        summary: summary.trim(),
       })
     );
-    await submitMutation.mutateAsync({
-      challengeId,
-      title,
-      repoUrl,
-      summary,
-      isDraft,
-    });
-    Alert.alert(
-      isDraft ? 'Draft Saved' : 'Solution Submitted',
-      isDraft
-        ? 'Your draft has been saved.'
-        : 'Your final solution was submitted successfully.',
-      [{ text: 'OK', onPress: () => navigation.navigate('Main', { screen: 'About' }) }]
-    );
+
+    try {
+      await submitMutation.mutateAsync({
+        challengeId,
+        title: title.trim(),
+        repoUrl: repoUrl.trim(),
+        summary: summary.trim(),
+        isDraft,
+      });
+      Alert.alert(
+        isDraft ? 'Draft Saved' : 'Solution Submitted',
+        isDraft
+          ? 'Your draft has been saved.'
+          : 'Your final solution was submitted successfully.',
+        [{ text: 'OK', onPress: () => navigation.navigate('Main', { screen: 'About' }) }]
+      );
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to submit solution. Please try again.'
+      );
+    }
   };
 
   return (
@@ -78,24 +96,43 @@ export const ParticipantSubmitSolutionScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.heading}>Smart Urban Mobility Optimizer</Text>
+          <Text style={styles.heading}>Submit Your Solution</Text>
 
           <TextField
             label="Solution Title"
+            placeholder="e.g. Predictive Bus Mesh Routing Engine"
             value={title}
-            onChangeText={setTitle}
+            onChangeText={(text) => {
+              setTitle(text);
+              if (errorMessage) setErrorMessage(null);
+            }}
           />
           <TextField
             label="Repository / Live Demo URL"
+            placeholder="e.g. https://github.com/team/project"
             value={repoUrl}
-            onChangeText={setRepoUrl}
+            onChangeText={(text) => {
+              setRepoUrl(text);
+              if (errorMessage) setErrorMessage(null);
+            }}
             autoCapitalize="none"
           />
           <TextField
             label="Technical Summary"
+            placeholder="Describe your approach, architecture, and key results..."
             value={summary}
-            onChangeText={setSummary}
+            onChangeText={(text) => {
+              setSummary(text);
+              if (errorMessage) setErrorMessage(null);
+            }}
+            tall
           />
+
+          {errorMessage ? (
+            <Text className="text-red-500 text-xs mt-1 ml-4 font-medium">
+              {errorMessage}
+            </Text>
+          ) : null}
 
           <TouchableOpacity
             activeOpacity={0.85}
